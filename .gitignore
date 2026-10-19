@@ -16,6 +16,7 @@ _tmp_audio_test/
 小红书小工具/mac-setup/
 小红书小工具/deploy_mac.sh
 docs/ai/context/20261008-银魂公网部署.md
+docs/ai/context/*-银魂公网部署验证.md
 
 # ---- 构建产物 / 临时文件 / 平台打包 ----
 游戏/dist-compressed/

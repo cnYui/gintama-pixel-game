@@ -78,12 +78,13 @@
       return a.kind === 'loop' ? n % a.frames : Math.min(n, a.frames - 1);
     }
     animDone() { const a = this.a; return a.kind !== 'loop' && this.animT * a.fps * this.animSpeed >= a.frames; }
-    headY() { return this.y - this.z - (this.atlas.py - 4) * this.scale; }
+    drawScale() { return this.scale * (G.spatial ? G.spatial.actorScale(this) : 1); }
+    headY() { return this.y - this.z - (this.atlas.py - 4) * this.drawScale(); }
     draw(g, camX, camY) {
       if (!this.visible) return;
       const sx = Math.round(this.x - camX), sy = Math.round(this.y - camY);
       if (this.shadow && this.alpha > 0.3 && this.state !== 'dead' && !this.rot) {
-        const sw = Math.round(12 * this.scale);
+        const sw = Math.round(12 * this.drawScale());
         g.fillStyle = 'rgba(0,0,0,0.25)';
         g.fillRect(sx - (sw >> 1), sy - 1, sw, 2);
       }
@@ -98,7 +99,7 @@
       };
       if (r) rideImg(r.frames ? r.frames[Math.floor(G.time * (r.fps || 8)) % r.frames.length] : r.image);
       this.atlasFor(this.anim).draw(g, this.anim, this.frameIndex(), sx + (r && r.dx ? r.dx * this.facing : 0), sy - Math.round(this.z) - (r ? r.seat || 0 : 0), {
-        flip: this.facing < 0, scale: this.scale, alpha: blink ? 0.45 : this.alpha, flash: this.flash, rot: this.rot, tint: this.tint,
+        flip: this.facing < 0, scale: this.drawScale(), alpha: blink ? 0.45 : this.alpha, flash: this.flash, rot: this.rot, tint: this.tint,
       });
       if (r && r.front) rideImg(r.front);
       if (r && r.light) {   // 车灯：相加混合的光锥
@@ -136,6 +137,7 @@
       this.t = 0;
       this.door = 0; this.doorTarget = 0;
       this.state = Object.assign({}, def.state || {});   // 剧情改的画面状态（墙洞、窗外的乌鸦、光束……）
+      this.spatial = G.spatial ? G.spatial.create(def) : null;
     }
     add(a) { this.actors.push(a); return a; }
     find(id) { return this.actors.find((a) => a.id === id && !a.remove); }
@@ -190,6 +192,7 @@
     tokens() { return this.enemies().filter((e) => e.state === 'windup' || e.state === 'attack' || e.state === 'charge').length; },
 
     move(a, dx, dy, free) {
+      if (G.spatial && G.spatial.move(this, a, dx, dy)) return;
       const st = this.stage;
       let nx = a.x + dx;
       let ny = G.clamp(a.y + dy, st.yMin, st.yMax);
@@ -472,6 +475,7 @@
 
     // ---------------- 同伴：平时跟在身后走，战斗里自己找敌人打；被打倒过一会儿自己爬起来（不会死）
     updateFollow(a, dt) {
+      if (G.spatial && G.spatial.follow(this, a, dt)) return;
       const f = a.follow;
       if (!f || f.remove || a.hold) {
         if (a.state === 'walk') { a.state = 'idle'; a.play(a.idleAnim); }
@@ -656,6 +660,7 @@
       if (this.combat) this.fightT += dt;
       if (this.ticks.length) this.ticks = this.ticks.filter((fn) => !fn(dt));
       for (const a of st.actors) {
+        if (st.spatial && !G.spatial.visible(st, a)) continue;
         a.animT += dt; a.stateT += dt;
         if (a.flash > 0) a.flash = Math.max(0, a.flash - dt * 7);
         if (a.invuln > 0) a.invuln -= dt;
@@ -683,7 +688,8 @@
       // 触发区、互动
       const p = this.player;
       this.near = null;
-      if (p && this.free && !G.S.busy && !this.combat && p.state !== 'down') {
+      if (st.spatial) G.spatial.update(this, dt);
+      if (p && this.free && !G.S.busy && !this.combat && p.state !== 'down' && !(st.spatial && st.spatial.room)) {
         for (const tr of st.triggers) {
           if (tr.fired) continue;
           if (tr.cond && !tr.cond()) continue;
@@ -733,6 +739,7 @@
     updateCamera(dt, snap) {
       const st = this.stage;
       const f = this.focus || this.player;
+      if (st.spatial && st.spatial.room) return;
       let target = st.camX;
       if (f) target = f.x - G.W / 2 + (f === this.player ? f.facing * 18 : 0);
       if (st.camTarget != null) target = st.camTarget;
@@ -740,6 +747,8 @@
       const hi = Math.max(lo, (st.lock ? st.lock.x1 : st.x1) - G.W);
       target = G.clamp(target, lo, hi);
       st.camX = snap ? target : st.camX + (target - st.camX) * Math.min(1, dt * 5);
+      const targetY = st.spatial ? G.spatial.cameraY(this) : 0;
+      st.camY = snap ? targetY : st.camY + (targetY - st.camY) * Math.min(1, dt * 5);
     },
 
     // ---------------- 画
@@ -762,9 +771,11 @@
       if (!st) return;
       let sx = 0, sy = 0;
       if (G.shakeT > 0) { sx = Math.round(G.rand(-1, 1) * G.shakeMag); sy = Math.round(G.rand(-1, 1) * G.shakeMag * 0.6); }
-      const camX = Math.round(st.camX) - sx, camY = st.camY - sy;
+      const inRoom = st.spatial && st.spatial.room;
+      const camX = (inRoom ? 0 : Math.round(st.camX)) - sx, camY = (inRoom ? 0 : Math.round(st.camY)) - sy;
       const t = st.t;
-      if (st.bg) st.bg.draw(g, camX, t, st);
+      if (st.spatial) G.spatial.draw(g, st, camX, camY, t);
+      else if (st.bg) st.bg.draw(g, camX, t, st);
       else if (st.office) {
         const o = st.office;
         const im = st.door > 0.01 ? o.door[Math.round(st.door * (o.door.length - 1))] : o.amb[Math.floor(t * o.amb_fps) % o.amb.length];
@@ -772,8 +783,15 @@
       }
       // 道具 + 角色按脚点 y 排序
       const items = [];
-      for (const p of st.props) if (!p.hidden) items.push({ y: p.depth == null ? p.y : p.depth, prop: p });
-      for (const a of st.actors) items.push({ y: a.y + (a.state === 'dead' ? 1000 : 0), actor: a });
+      for (const p of inRoom ? [] : st.props) {
+        if (p.hidden || (st.spatial && st.spatial.map.office && p.screen && /\/fg\.(png|webp)$/.test(p.image || ''))) continue;
+        items.push({ y: p.depth == null ? p.y : p.depth, prop: p });
+      }
+      if (st.spatial) for (const p of G.spatial.props(st)) items.push({ y: p.depth == null ? p.y : p.depth, prop: p });
+      for (const a of st.actors) {
+        if (st.spatial && !G.spatial.visible(st, a)) continue;
+        items.push({ y: a.y + (a.state === 'dead' ? 1000 : 0), actor: a });
+      }
       for (const s of this.shots) items.push({ y: s.y + 0.5, shot: s });
       items.sort((a, b) => a.y - b.y);
       for (const it of items) {
@@ -781,10 +799,11 @@
         else if (it.shot) this.drawShot(g, it.shot, camX, camY);
         else drawProp(g, it.prop, camX, camY, t);
       }
-      if (st.bg) st.bg.drawFg(g, camX, t, st);
+      if (st.bg && !inRoom) { g.save(); g.translate(0, -camY); st.bg.drawFg(g, camX, t, st); g.restore(); }
       G.fx.draw(g, camX, camY, false);
       // 头顶：表情、敌人血条、互动提示
       for (const a of st.actors) {
+        if (st.spatial && !G.spatial.visible(st, a)) continue;
         const hx = Math.round(a.x - camX), hy = Math.round(a.headY() - camY);
         if (a.emote && a.visible) {
           const bounce = Math.round(Math.abs(Math.sin(a.emote.t * 9)) * 2);
@@ -801,6 +820,7 @@
         G.f12.draw(g, '▼', bx - (w >> 1) + 3, by, '#ffd34a');
         G.f12.draw(g, label, bx - (w >> 1) + 15, by, '#fff');
       }
+      if (st.spatial) G.spatial.drawPortal(g, st, camX, camY);
       G.fx.draw(g, 0, 0, true);
     },
   });
