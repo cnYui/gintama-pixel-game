@@ -327,7 +327,10 @@
           else if (--q.tries <= 0) { q.result = false; G.audio.sfx('fail', 0.5); }
           else G.audio.sfx('clang', 0.4);
         }
-        if (q.limit && q.t > q.limit && q.result == null) { q.result = false; G.audio.sfx('fail', 0.5); }
+        // 兜底时限：没接上触屏 / 玩家一直没按 / 按键被浏览器吞掉时，
+        // 没有 limit 的 timing 会永远等下去，整段剧情（以及所有调查和出口）被 S.busy 锁死。
+        const limit = Number.isFinite(q.limit) && q.limit > 0 ? q.limit : 10;
+        if (q.t > limit && q.result == null) { q.result = false; G.audio.sfx('fail', 0.5); }
       } else if (q.type === 'rhythm') {
         const win = q.window || 0.16;
         if (press) {

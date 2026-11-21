@@ -445,6 +445,7 @@
             G.audio.sfx('whoosh', 0.35, 1.2);
           }
           if (p.air) { const f = p.frameIndex(); if (f >= AIR.active[0] && f <= AIR.active[1]) this.hitCheck(p, AIR); }
+          if (!Number.isFinite(p.z) || !Number.isFinite(p.vz)) { p.z = 0; p.vz = 0; }
           if (p.z <= 0) {
             p.z = 0; p.vz = 0; p.state = 'idle'; p.air = false; p.atk = null;
             G.fx.dust(p.x, p.y, 4);
@@ -462,11 +463,22 @@
         case 'hurt':
           this.move(p, p.vx * dt, 0);
           p.vx *= Math.pow(0.002, dt);
-          if (p.stateT > 0.3) p.state = 'idle';
+          // 空中被击中时继续受重力：原来这里只处理水平位移，0.3 秒后直接回 idle，
+          // z / vz 就停在半空，角色一直悬浮。落地前不切回 idle，落地后再交还操作。
+          p.z += p.vz * dt;
+          p.vz -= 560 * dt;
+          if (!Number.isFinite(p.z)) { p.z = 0; p.vz = 0; }
+          if (p.z <= 0) {
+            p.z = 0; p.vz = 0; p.air = false; p.atk = null;
+            if (p.stateT > 0.3) p.state = 'idle';
+          }
           break;
         case 'down':
           this.move(p, p.vx * dt, 0);
           p.vx *= Math.pow(0.002, dt);
+          p.z += p.vz * dt;
+          p.vz -= 560 * dt;
+          if (!Number.isFinite(p.z) || p.z <= 0) { p.z = 0; p.vz = 0; }
           if (p.animDone() && p.anim === 'hit') p.play('lie');
           break;
         default: break;
@@ -517,7 +529,14 @@
         case 'hurt':
           this.move(a, a.vx * dt, 0);
           a.vx *= Math.pow(0.002, dt);
-          if (a.stateT > 0.35) a.state = 'idle';
+          // 同伴在空中被打中也要落地，不然会跟着玩家悬浮
+          a.z += a.vz * dt;
+          a.vz -= 560 * dt;
+          if (!Number.isFinite(a.z)) { a.z = 0; a.vz = 0; }
+          if (a.z <= 0) {
+            a.z = 0; a.vz = 0;
+            if (a.stateT > 0.35) a.state = 'idle';
+          }
           return;
         case 'attack': this.updateAttack(a); return;
         default: break;
@@ -588,7 +607,13 @@
         case 'hurt':
           this.move(e, e.vx * dt, 0);
           e.vx *= Math.pow(0.003, dt);
-          if (e.stateT > 0.36) e.state = 'idle';
+          e.z += e.vz * dt;
+          e.vz -= 560 * dt;
+          if (!Number.isFinite(e.z)) { e.z = 0; e.vz = 0; }
+          if (e.z <= 0) {
+            e.z = 0; e.vz = 0;
+            if (e.stateT > 0.36) e.state = 'idle';
+          }
           return;
         case 'attack': this.updateAttack(e); return;
         case 'windup':

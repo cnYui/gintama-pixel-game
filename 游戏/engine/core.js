@@ -190,7 +190,12 @@
   // ---------------------------------------------------------------- 计时器 / 等待（剧情脚本用）
   G.timers = [];
   G.waiters = [];
-  G.wait = (sec) => new Promise((res) => G.timers.push({ t: sec, res }));
+  // 剧情里偶尔会算出 NaN / Infinity 的时长（0 时长动画、除数为 0 等）。
+  // 这种计时器永远等不到 <= 0，会把整段剧情永久挂住；这里统一兜底到下一帧。
+  G.wait = (sec) => new Promise((res) => {
+    const t = Number(sec);
+    G.timers.push({ t: Number.isFinite(t) ? t : 0, res });
+  });
   G.until = (fn) => new Promise((res) => G.waiters.push({ fn, res }));
   G.shake = (mag = 2, dur = 0.25) => { G.shakeMag = Math.max(G.shakeMag, mag); G.shakeT = Math.max(G.shakeT, dur); };
 
@@ -254,15 +259,18 @@
   // 黑幕 / 白闪（返回 Promise）
   G.fade = (to, dur = 0.5) => {
     const from = G.fadeAlpha;
+    // dur = 0 会让 t / dur = NaN，Promise 永远不 resolve（await 黑幕就卡死）；按一帧处理。
+    const d = Number.isFinite(dur) && dur > 0 ? dur : 1 / 60;
     let t = 0;
     return new Promise((res) => {
-      const w = { fn: () => { t += 1 / 60; G.fadeAlpha = G.lerp(from, to, Math.min(1, t / dur)); return t >= dur; }, res };
+      const w = { fn: () => { t += 1 / 60; G.fadeAlpha = G.lerp(from, to, Math.min(1, t / d)); return t >= d; }, res };
       G.waiters.push(w);
     });
   };
   G.flash = (dur = 0.25, peak = 1, color = '#fff') => {
     G.flashColor = color;
+    const d = Number.isFinite(dur) && dur > 0 ? dur : 1 / 60;
     let t = 0;
-    G.waiters.push({ fn: () => { t += 1 / 60; G.flashAlpha = peak * Math.max(0, 1 - t / dur); return t >= dur; }, res: () => {} });
+    G.waiters.push({ fn: () => { t += 1 / 60; G.flashAlpha = peak * Math.max(0, 1 - t / d); return t >= d; }, res: () => {} });
   };
 })();

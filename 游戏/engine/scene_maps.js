@@ -140,9 +140,13 @@
       }
       const e = sp.portal, dir = e && e.exit ? 'down' : 'up';
       const atEdge = e && (e.exit ? p.y >= e.y - 2 : p.y <= e.y + 2);
-      if (atEdge && !sp.cooldown && G.input.isDown(dir)) {
+      // 房间出口除了按住 ↓，也可以按确认键 / 点一下屏幕：触屏设备上方向键
+      // 偶尔会被按钮吃掉，只认按住 ↓ 会让玩家以为“出不去”。
+      const confirmExit = !!(e && e.exit && G.input.hit('ok'));
+      if (atEdge && !sp.cooldown && (G.input.isDown(dir) || confirmExit)) {
+        if (confirmExit) G.input.consume('ok');
         sp.held += dt;
-        if (sp.held >= .12) { if (e.exit) this.leave(W); else this.enter(W, e); }
+        if (confirmExit || sp.held >= .12) { if (e.exit) this.leave(W); else this.enter(W, e); }
       } else sp.held = 0;
     },
     enter(W, portal) {
@@ -195,7 +199,7 @@
       if (!G.world.free || G.S.busy || G.world.combat || G.ui.dlg || G.ui.menu) return;
       const e = sp.portal;
       if (!e) return;
-      const label = `${e.exit ? 'S / ↓' : 'W / ↑'} ${e.name}`, w = G.f12.width(label) + 12;
+      const label = `${e.exit ? 'S / ↓ / E' : 'W / ↑'} ${e.name}`, w = G.f12.width(label) + 12;
       const x = G.clamp(Math.round(e.x - camX), w / 2 + 4, G.W - w / 2 - 4);
       const y = Math.max(30, Math.round(e.y - camY - 48));
       G.box(g, Math.round(x - w / 2), y, w, 17, { fill: 'rgba(20,24,32,.9)', border: '#c8a56c' });
