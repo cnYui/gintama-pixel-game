@@ -72,12 +72,14 @@
   G.scale = 1;
   G.resize = function () {
     const dpr = window.devicePixelRatio || 1;
-    const s = Math.max(1, Math.floor(Math.min((innerWidth * dpr) / G.W, (innerHeight * dpr) / G.H)));
-    G.scale = s;
-    G.screen.width = G.W * s;
-    G.screen.height = G.H * s;
-    G.screen.style.width = (G.W * s) / dpr + 'px';
-    G.screen.style.height = (G.H * s) / dpr + 'px';
+    // 屏幕排版铺满可用范围。整数倍限制只用于绘图缓冲区，否则半尺寸预览会留下大黑边。
+    const fit = Math.min(innerWidth / G.W, innerHeight / G.H);
+    const pixels = Math.max(1, Math.floor(fit * dpr));
+    G.scale = pixels;
+    G.screen.width = G.W * pixels;
+    G.screen.height = G.H * pixels;
+    G.screen.style.width = (G.W * fit) + 'px';
+    G.screen.style.height = (G.H * fit) + 'px';
     G.sctx.imageSmoothingEnabled = false;
   };
   addEventListener('resize', G.resize);

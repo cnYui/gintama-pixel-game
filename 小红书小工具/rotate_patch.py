@@ -87,30 +87,11 @@ def apply(root, web=False):
     # ---- core.js：画布尺寸按“虚拟横屏”算；点击坐标先转到横屏坐标
     _edit(root, 'engine/core.js', [
         ("  G.resize = function () {\n", _core_helpers(web) + "  G.resize = function () {\n    G.layoutFrame();\n", 1),
-        ("Math.floor(Math.min((innerWidth * dpr) / G.W, (innerHeight * dpr) / G.H))", "Math.floor(Math.min((G.vw * dpr) / G.W, (G.vh * dpr) / G.H))", 1),
+        ("Math.min(innerWidth / G.W, innerHeight / G.H)", "Math.min(G.vw / G.W, G.vh / G.H)", 1),
         ("const r = G.screen.getBoundingClientRect();", "const r = G.rect(G.screen), p = G.pt(e.clientX, e.clientY);", 1),
         ("return { x: ((e.clientX - r.left) * G.W) / r.width, y: ((e.clientY - r.top) * G.H) / r.height };",
          "return { x: ((p.x - r.left) * G.W) / r.width, y: ((p.y - r.top) * G.H) / r.height };", 1),
     ])
-    # 小工具预览的 DPR 会变化。CSS 舞台独立按可见视口缩放，保持整数倍绘图缓冲区。
-    if not web:
-        _edit(root, 'engine/core.js', [
-            ("""    const s = Math.max(1, Math.floor(Math.min((G.vw * dpr) / G.W, (G.vh * dpr) / G.H)));
-    G.scale = s;
-    G.screen.width = G.W * s;
-    G.screen.height = G.H * s;
-    G.screen.style.width = (G.W * s) / dpr + 'px';
-    G.screen.style.height = (G.H * s) / dpr + 'px';
-""", """    // 屏幕排版铺满可用范围。整数倍限制只用于绘图缓冲区，否则半尺寸预览会留下大黑边。
-    const fit = Math.min(G.vw / G.W, G.vh / G.H);
-    const pixels = Math.max(1, Math.floor(fit * dpr));
-    G.scale = pixels;
-    G.screen.width = G.W * pixels;
-    G.screen.height = G.H * pixels;
-    G.screen.style.width = (G.W * fit) + 'px';
-    G.screen.style.height = (G.H * fit) + 'px';
-""", 1),
-        ])
     # ---- touch.js：方向盘的方向、按钮测量都用横屏坐标；不再提示“竖着拿”；去掉 iOS 添加到主屏幕的提示
     _edit(root, 'engine/touch.js', [
         ("const r = el.pad.getBoundingClientRect();", "const r = G.rect(el.pad), pp = G.pt(e.clientX, e.clientY);", 1),
