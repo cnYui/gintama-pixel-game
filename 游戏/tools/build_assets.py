@@ -3,6 +3,7 @@
 用法（在任意目录）：
     python build_assets.py                 # 全部（不含视频）
     python build_assets.py chars bg ui     # 只做某几项：chars bg ui audio video font data
+    python build_assets.py title           # 只重建标题背景
     python build_assets.py video           # 开场动画（渲染约 1 分钟）
 
 输出：..\\assets\\...  和  ..\\data.js（window.GAME_DATA，所有元数据内嵌，双击 index.html 就能跑，不用服务器）
@@ -140,6 +141,17 @@ def derive_chef(meta):
 
 
 # ============================================================== 背景
+def build_title():
+    source = os.path.join(SRC, "bg", "title", "edo_skyline.png")
+    path = out("bg", "title_skyline.png")
+    with Image.open(source) as art:
+        # 画面已是 16:9，最近邻缩放保留原图的硬像素轮廓。
+        if art.width * H != art.height * W:
+            raise ValueError("标题背景的宽高比必须与游戏画布一致")
+        art.convert("RGB").resize((W, H), Image.Resampling.NEAREST).save(path, optimize=True)
+    return rel(path)
+
+
 def build_bg():
     from bg import common as C, kabukicho as K, edo as E, yorozuya as Y
     from bg._draw import graded_layer
@@ -358,11 +370,7 @@ def build_bg():
         banners=banners,
     )
 
-    # ---------------- 标题背景：白天的江户全景（带 Terminal）
-    im = Image.new("RGB", (W, H))
-    E.skyline(im, 0, 0.0, "day")
-    im.save(out("bg", "title_skyline.png"))
-    stages["title"] = dict(image="assets/bg/title_skyline.png")
+    stages["title"] = dict(image=build_title())
 
     build_bg_ch2(stages, export_clouds)
     # 第三章到终章：每章一个函数，在 bg_chapters.py
@@ -751,7 +759,7 @@ def build_data():
     print(f"data.js: {len(js) / 1024:.0f} KB")
 
 
-STEPS = dict(chars=build_chars, bg=build_bg, ui=build_ui, audio=build_audio, video=build_video, font=build_font, data=build_data)
+STEPS = dict(chars=build_chars, bg=build_bg, title=build_title, ui=build_ui, audio=build_audio, video=build_video, font=build_font, data=build_data)
 
 if __name__ == "__main__":
     todo = sys.argv[1:] or ["chars", "bg", "ui", "audio", "font", "data"]

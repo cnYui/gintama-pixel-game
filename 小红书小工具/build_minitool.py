@@ -16,8 +16,8 @@ import io, json, os, re, shutil, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
-G = r'D:\CodeWorkSpace\gintama-pixel-game\游戏'
 HERE = os.path.dirname(os.path.abspath(__file__))
+G = os.path.join(os.path.dirname(HERE), "游戏")
 PROBE = '--audio-probe' in sys.argv   # 声音探针版 = 无声版 + 页面一加载就用 WebAudio 播放 base64 内嵌的标题曲（验证容器能不能出声），输出到 dist-probe / yinhun-minitool-audioprobe.zip
 AUDIO = '--audio' in sys.argv         # 带声音版：音频不当 mp3 文件放（平台不收），改成 base64 写进 audio/*.js，运行时 WebAudio 解码播放（web_extras/audio_web.js 替换 G.audio）；加 --release 去掉左下角调试状态条
 SILENT = '--silent' in sys.argv or PROBE or AUDIO      # 无声版：小红书只允许 jpg/css/gif/svg/png/js/jpeg/json/html/woff2/webp/woff，mp3/mp4 会部署失败
