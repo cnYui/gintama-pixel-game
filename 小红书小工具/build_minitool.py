@@ -21,12 +21,13 @@ G = os.path.join(os.path.dirname(HERE), "游戏")
 PROBE = '--audio-probe' in sys.argv   # 声音探针版 = 无声版 + 页面一加载就用 WebAudio 播放 base64 内嵌的标题曲（验证容器能不能出声），输出到 dist-probe / yinhun-minitool-audioprobe.zip
 AUDIO = '--audio' in sys.argv         # 带声音版：音频不当 mp3 文件放（平台不收），改成 base64 写进 audio/*.js，运行时 WebAudio 解码播放（web_extras/audio_web.js 替换 G.audio）；加 --release 去掉左下角调试状态条
 SILENT = '--silent' in sys.argv or PROBE or AUDIO      # 无声版：小红书只允许 jpg/css/gif/svg/png/js/jpeg/json/html/woff2/webp/woff，mp3/mp4 会部署失败
+EAZO = '--eazo' in sys.argv           # Eazo 版：不是小红书版——图片 / 音频 / 视频都按文件放，zip（<10MB，浏览器插件一次上传的上限）；设备识别 + 陀螺仪横屏检测同公网版，再加画面铺满（eazo_patch.py），输出到 dist-eazo / yinhun-eazo.zip
 WEB = '--web' in sys.argv             # 公网版（aaccx.pw/gintama/）：音频 / 视频照常带上；入口页在根目录，其余放进版本号目录；不打 zip
 PACK = SILENT or WEB or '--pack' in sys.argv   # 小红书限制 zip 内文件数 ≤200：图片转 base64 data URI 写进少量 pack/pNN.js
 VER = 'v' + __import__('datetime').datetime.now().strftime('%Y%m%d-%H%M%S')
 WEB_ROOT = os.path.join(HERE, 'dist-web')
-OUT = os.path.join(WEB_ROOT, VER) if WEB else os.path.join(HERE, 'dist-probe' if PROBE else 'dist-audio' if AUDIO else 'dist-silent' if SILENT else 'dist')
-ZIP = os.path.join(HERE, 'yinhun-minitool-audioprobe.zip' if PROBE else 'yinhun-minitool-audio.zip' if AUDIO else 'yinhun-minitool-silent.zip' if SILENT else 'yinhun-minitool.zip')
+OUT = os.path.join(WEB_ROOT, VER) if WEB else os.path.join(HERE, 'dist-eazo' if EAZO else 'dist-probe' if PROBE else 'dist-audio' if AUDIO else 'dist-silent' if SILENT else 'dist')
+ZIP = os.path.join(HERE, 'yinhun-eazo.zip' if EAZO else 'yinhun-minitool-audioprobe.zip' if PROBE else 'yinhun-minitool-audio.zip' if AUDIO else 'yinhun-minitool-silent.zip' if SILENT else 'yinhun-minitool.zip')
 DC = os.path.join(G, 'dist-compressed')          # 取已压好的 mp4
 
 def rd(p): return open(p, encoding='utf-8').read()
@@ -57,10 +58,24 @@ for f in ['main.js'] + [f'engine/{x}' for x in os.listdir(os.path.join(G, 'engin
     if f.endswith('.js'):
         for m in re.finditer(r"['\"](assets/[^'\"]+\.(?:png|mp3))['\"]", rd(os.path.join(G, f))):
             (png_refs if m.group(1).endswith('.png') else mp3_refs).add(m.group(1))
+# 场景地图清单由 scene_maps.js 间接读取，必须和地图图片一起进入公网版本。
+MAP_MANIFEST = 'assets/maps/manifest.js'
+scene_maps = None
+if os.path.exists(os.path.join(G, MAP_MANIFEST)):
+    map_src = rd(os.path.join(G, MAP_MANIFEST))
+    map_prefix = 'window.SCENE_MAP_ASSETS = '
+    assert map_src.startswith(map_prefix) and map_src.rstrip().endswith(';')
+    scene_maps = json.loads(map_src[len(map_prefix):].strip().rstrip(';'))
+    walk(scene_maps)
 print(f'图片 {len(png_refs)} 张，音频 {len(mp3_refs)} 个')
 
+def safe(p):
+    """Eazo 的沙箱用 Linux unzip 解压：含全角标点的文件名（章节 13 的 sfx_啪！.png 等）会被改成乱码 → 404。
+    Eazo 版把素材路径里的非 ASCII 字符转成 _uXXXX；data.js 里的键（P['sfx_啪！']）不动，只改 image 路径。"""
+    return ''.join(c if ord(c) < 128 else '_u%04x' % ord(c) for c in p) if EAZO else p
+
 def retarget(o):
-    if isinstance(o, str): return re.sub(r'\.png$', '.webp', o, flags=re.I) if o.startswith('assets/') else o
+    if isinstance(o, str): return safe(re.sub(r'\.png$', '.webp', o, flags=re.I)) if o.startswith('assets/') else o
     if isinstance(o, list): return [retarget(v) for v in o]
     if isinstance(o, dict): return {k: retarget(v) for k, v in o.items() if not (k == 'webm' and isinstance(v, str))}
     return o
@@ -90,7 +105,7 @@ def patch(rel, subs):
 patch('main.js', [(r"/\\\.png\$/i\.test\(o\)", r"/\\.(png|webp)$/i.test(o)", 1)])
 patch('story/stages.js', [(r"(assets/[^'\"]+)\.png", r"\1.webp", 3)])
 patch('engine/core.js', [(r"im = new Image\(\); im\.src = src;", "im = new Image(); im.src = (window.PACK && window.PACK[src]) || src;", 1)] if PACK else [])
-patch('engine/touch.js', [] if WEB else [(r"const reqFs = de\.requestFullscreen \|\| de\.webkitRequestFullscreen;",
+patch('engine/touch.js', [] if (WEB or EAZO) else [(r"const reqFs = de\.requestFullscreen \|\| de\.webkitRequestFullscreen;",
                            "const reqFs = null;       // 小红书小工具容器禁用 requestFullscreen：置空后下面会自动隐藏全屏按钮", 1)]
       + ([(re.escape('if (primed || !T.ios || !G.D.audio) return;'), 'if (primed || !T.ios || !G.D.audio || G.audio.web) return;', 1)] if AUDIO else []))   # 带声音版：iOS 的 blob 静音 wav 预热会被容器 CSP 拦，用不着了
 # Chrome 61（Android 8.1 出厂 WebView）兼容：官方文档要求 ES2017；es2017_check.js 扫出来的写法在这里改成等价的老写法
@@ -99,6 +114,10 @@ for f in os.listdir(os.path.join(G, 'engine')):
     if f.endswith('.js') and f not in ('touch.js', 'core.js'): patch(f'engine/{f}', COMPAT.get(f, []))
 for f in os.listdir(os.path.join(G, 'story')):
     if f.endswith('.js') and f != 'stages.js': patch(f'story/{f}', [])
+if scene_maps is not None:
+    # 清单与图片分包使用同一转换规则，预载入时才能命中内嵌资源。
+    wr(os.path.join(OUT, MAP_MANIFEST), 'window.SCENE_MAP_ASSETS = ' +
+       json.dumps(retarget(scene_maps), ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 # ---------- 图片 → WebP 无损
 import base64
@@ -112,7 +131,7 @@ def conv(r):
         b = io.BytesIO(); im.save(b, 'WEBP', lossless=True, quality=100, method=6)
         os.makedirs(os.path.dirname(cp), exist_ok=True); open(cp, 'wb').write(b.getvalue())
         return rel, b.getvalue()
-    out = os.path.join(OUT, rel); os.makedirs(os.path.dirname(out), exist_ok=True)
+    out = os.path.join(OUT, safe(rel)); os.makedirs(os.path.dirname(out), exist_ok=True)
     im.save(out, 'WEBP', lossless=True, quality=100, method=6)
     return rel, os.path.getsize(out)
 with ThreadPoolExecutor(8) as ex: conv_res = list(ex.map(conv, sorted(png_refs)))
@@ -207,7 +226,10 @@ for v in data2.get('video', {}).values():
 # ---------- 竖屏容器：整体旋转 90° 显示（小红书小工具永远竖屏）
 sys.path.insert(0, HERE)
 import rotate_patch
-rotate_patch.apply(OUT, web=WEB)
+rotate_patch.apply(OUT, web=WEB or EAZO)      # Eazo 版沿用公网版的设备识别 + 陀螺仪（orient.js），不是小红书的“一律当手机”
+if EAZO:
+    import eazo_patch
+    eazo_patch.apply(OUT)
 print('已应用竖屏旋转补丁')
 
 # ---------- 公网版收尾：入口页放根目录并加 <base href=版本目录/>（所有相对路径照旧，资源全在 v<时间戳>/ 下，可长期缓存）

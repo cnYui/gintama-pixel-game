@@ -91,7 +91,9 @@
       G.world.free = false;      // 章节切换（标题卡、过场）期间不交操作
       G.lastChapter = i;
       await G.CHAPTERS[i].run(G.S);
-      if (my !== G.runId) return;
+      if (my !== G.runId) return;      // 中途回了标题：这一章不算通关，也就不存档
+      // 打通一章自动存档（G.flags 马上要清空，章节之间本来就不带状态，所以存档点不影响任何剧情条件）
+      G.save.markCleared(i).then((ok) => G.ui.notifySave(ok));      // 存储是异步的：不等它，剧情照常往下走，写完了再弹提示
       G.flags = {};
     }
     if (my !== G.runId) return;
@@ -123,6 +125,7 @@
       g.globalAlpha = a;
       G.f16.draw(g, ch.end, G.W / 2, 74, '#ffe9a8', { align: 'center', outline: '#2a1a10' });
       G.f12.draw(g, ch.next, G.W / 2, 104, '#cfc8dc', { align: 'center' });
+      if (G.save.persistent) G.f12.draw(g, '进度已保存', G.W / 2, 126, '#9ad8a0', { align: 'center' });
       G.f12.draw(g, '原作：空知英秋《银魂》｜本作为同人像素致敬作品', G.W / 2, 150, '#8a8498', { align: 'center' });
       if (this.t > 1.5 && Math.floor(G.realTime * 2) % 2 === 0) G.f12.draw(g, touchOn() ? '点一下屏幕回到标题' : '按 Enter 回到标题', G.W / 2, 178, '#fff', { align: 'center' });
       g.globalAlpha = 1;
@@ -130,17 +133,42 @@
   };
 
   // ---------------------------------------------------------------- 标题
-  const MENU = ['从序章开始', '选择章节', '操作说明'];
+  // 章节标签：“第五章　桂与伊丽莎白” → “第五章”
+  const chapterTag = (i) => G.CHAPTERS[i].title.split('　')[0];
   const titleScene = {
     name: 'title',
     idx: 0, t: 0, mode: 'main', petals: [],
+    // 存档快照：进标题 / 清除存档时读一次，不要每帧去读 localStorage
+    cleared: [], hasSave: false, nextCh: 0, allDone: false, items: [],
     enter() {
       this.t = 0; this.mode = 'main'; this.idx = 0;
+      this.refresh();
       // 标题音乐：用户提供的 title_song（assets/audio/user/），没有就用原工程的 title
       G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', 0.8);
       this.petals = Array.from({ length: 26 }, () => ({ x: G.rand(0, G.W), y: G.rand(-G.H, G.H), v: G.rand(10, 22), s: G.rand(0, 6) }));
     },
-    options() { return this.mode === 'chapters' ? [...G.CHAPTERS.map((c) => c.title), '返回'] : MENU; },
+    refresh() {
+      this.cleared = G.save.list(); this.hasSave = this.cleared.length > 0; this.nextCh = G.save.next(); this.allDone = G.save.done();
+      // 有存档时多一项“继续游戏”，放第一项（默认选中）；没有存档时菜单和原来一样
+      this.items = [];
+      if (this.hasSave) this.items.push({ act: 'continue', label: this.allDone ? `重温${chapterTag(this.nextCh)}（已通关）` : `继续游戏（${chapterTag(this.nextCh)}）` });
+      this.items.push({ act: 'new', label: '从序章开始' }, { act: 'chapters', label: '选择章节' }, { act: 'help', label: '操作说明' });
+    },
+    // “选择章节”页的行：每章一行（通关过的前面带 ★），有存档时再多一行“清除存档”，最后是“返回”
+    chapterRows() {
+      const r = G.CHAPTERS.map((c, i) => ({ act: 'play', i, label: (this.cleared.indexOf(i) >= 0 ? '★ ' : '') + c.title }));
+      if (this.hasSave) r.push({ act: 'wipe', label: '清除存档' });
+      r.push({ act: 'back', label: '返回' });
+      return r;
+    },
+    options() {
+      if (this.mode === 'chapters') return this.chapterRows().map((r) => r.label);
+      if (this.mode === 'wipe') return ['取消', '清除存档'];
+      return this.items.map((r) => r.label);
+    },
+    focusMain(act) { this.idx = Math.max(0, this.items.findIndex((x) => x.act === act)); },
+    // 主菜单的排版：3 项时和原来一样，多了“继续游戏”变 4 项就收紧行距，不压到下面的版权行
+    mainGeom(n) { return n > 3 ? { y0: 140, gap: 15 } : { y0: 146, gap: 18 }; },
     // 点在第几项上（画面坐标），点空了返回 -1：几何要和 draw 里画的一致
     tapRow(t) {
       const opts = this.options();
@@ -149,8 +177,13 @@
         const k = Math.floor((t.y - 40) / 15);
         return t.x >= 72 && t.x <= 312 && k >= 0 && k < Math.min(N, opts.length - start) ? start + k : -1;
       }
-      const i = Math.floor((t.y - 143) / 18);
-      return t.x >= 80 && t.x <= 304 && i >= 0 && i < opts.length ? i : -1;
+      if (this.mode === 'wipe') {
+        const k = Math.floor((t.y - 112) / 17);
+        return t.x >= 72 && t.x <= 312 && k >= 0 && k < opts.length ? k : -1;
+      }
+      const { y0, gap } = this.mainGeom(opts.length);
+      const i = Math.floor((t.y - (y0 - 3)) / gap);
+      return t.x >= 56 && t.x <= 328 && i >= 0 && i < opts.length ? i : -1;
     },
     update(dt) {
       this.t += dt;
@@ -167,26 +200,48 @@
       }
       if (I.hit('up')) { this.idx = (this.idx + opts.length - 1) % opts.length; G.audio.sfx('blip', 0.5, 1.4); }
       if (I.hit('down')) { this.idx = (this.idx + 1) % opts.length; G.audio.sfx('blip', 0.5, 1.4); }
-      if (this.mode === 'chapters' && (I.hit('pause') || I.hit('back'))) { I.consume('pause'); this.mode = 'main'; this.idx = 1; G.audio.sfx('pop', 0.5); return; }
+      if (this.mode === 'chapters' && (I.hit('pause') || I.hit('back'))) { I.consume('pause'); this.mode = 'main'; this.focusMain('chapters'); G.audio.sfx('pop', 0.5); return; }
+      if (this.mode === 'wipe' && (I.hit('pause') || I.hit('back'))) { I.consume('pause'); this.mode = 'chapters'; this.idx = G.CHAPTERS.length; G.audio.sfx('pop', 0.5); return; }
       if (!I.okHit()) return;
       I.consumeOk();
       if (this.mode === 'main') {
         G.audio.sfx('title_hit', 0.6);
-        if (this.idx === 0) { G.audio.stopMusic(0.6); G.playFrom(0); }
-        else if (this.idx === 1) { this.mode = 'chapters'; this.idx = 0; }
+        const act = this.items[this.idx].act;
+        if (act === 'continue') { G.audio.stopMusic(0.6); G.playFrom(this.nextCh); }
+        else if (act === 'new') { G.audio.stopMusic(0.6); G.playFrom(0); }
+        else if (act === 'chapters') { this.mode = 'chapters'; this.idx = this.hasSave ? this.nextCh : 0; }   // 光标直接停在“继续”的那一章
         else this.mode = 'help';
         return;
       }
-      if (this.idx >= G.CHAPTERS.length) { this.mode = 'main'; this.idx = 1; G.audio.sfx('pop', 0.5); return; }
+      if (this.mode === 'wipe') {      // 清除存档要再确认一次，默认停在“取消”
+        if (this.idx === 1) { G.save.wipe(); this.refresh(); this.mode = 'main'; this.idx = 0; G.audio.sfx('pop', 0.6); }
+        else { this.mode = 'chapters'; this.idx = G.CHAPTERS.length; G.audio.sfx('pop', 0.5); }
+        return;
+      }
+      const row = this.chapterRows()[this.idx];
+      if (row.act === 'wipe') { this.mode = 'wipe'; this.idx = 0; G.audio.sfx('pop', 0.5); return; }
+      if (row.act === 'back') { this.mode = 'main'; this.focusMain('chapters'); G.audio.sfx('pop', 0.5); return; }
       G.audio.sfx('title_hit', 0.6);
       G.audio.stopMusic(0.6);
-      G.playFrom(this.idx);
+      G.playFrom(row.i);
     },
     draw(g) {
       const bg = G.image(G.D.bg.title.image);
       g.drawImage(bg, 0, 0);
       g.fillStyle = 'rgba(10,8,24,0.30)'; g.fillRect(0, 0, G.W, G.H);
       for (const p of this.petals) { g.fillStyle = (p.s | 0) % 2 ? '#ffc4d8' : '#ff9ec0'; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
+      if (this.mode === 'wipe') {
+        g.fillStyle = 'rgba(10,8,24,0.55)'; g.fillRect(0, 0, G.W, G.H);
+        G.box(g, 72, 62, 240, 96, { fill: 'rgba(14,12,26,0.92)', border: '#ffd34a' });
+        G.f16.draw(g, '清除存档？', G.W / 2, 70, '#ffe9a8', { align: 'center', outline: '#1a1020' });
+        G.f12.draw(g, '已通关的章节记录会被删除，不能恢复', G.W / 2, 92, '#cfc8dc', { align: 'center' });
+        this.options().forEach((m, i) => {
+          const sel = i === this.idx, y = 114 + i * 17;
+          if (sel) { g.fillStyle = 'rgba(255,211,74,0.18)'; g.fillRect(78, y - 3, 228, 16); }
+          G.f12.draw(g, (sel ? '► ' : '') + m + (sel ? ' ◄' : ''), G.W / 2, y, sel ? '#ffe14a' : '#e8e2f0', { align: 'center', outline: '#14101c' });
+        });
+        return;
+      }
       if (this.mode === 'chapters') {      // 章节多了放不下：单独一页，一次显示 10 行，跟着光标滚
         const opts = this.options(), N = 10, start = G.clamp(this.idx - 4, 0, Math.max(0, opts.length - N));
         g.fillStyle = 'rgba(10,8,24,0.45)'; g.fillRect(0, 0, G.W, G.H);
@@ -218,8 +273,7 @@
         return;
       }
       const opts = this.options();
-      const y0 = this.mode === 'chapters' ? 140 : 146, gap = this.mode === 'chapters' ? 15 : 18;
-      if (this.mode === 'chapters') { g.fillStyle = 'rgba(10,8,24,0.55)'; g.fillRect(96, y0 - 6, 192, opts.length * gap + 8); }
+      const { y0, gap } = this.mainGeom(opts.length);
       opts.forEach((m, i) => {
         const sel = i === this.idx;
         const y = y0 + i * gap;
@@ -240,10 +294,13 @@
   (async function boot() {
     const loading = document.getElementById('loading');
     if (!G.D || !G.D.chars) { loading.textContent = '缺少 data.js：先运行 tools/build_assets.py'; return; }
+    const saveReady = G.save.init();      // 读存档和载入图片同时进行（存档读取有超时，不会卡住标题）
     const srcs = [...collectImages(G.D, new Set())];
+    if (window.SCENE_MAP_ASSETS) srcs.push(...Object.values(window.SCENE_MAP_ASSETS));
     await G.preload(srcs, (d, n) => { loading.textContent = `载入中…… ${d} / ${n}`; });
     G.initFonts();
     await G.preload([G.D.font['12'].image, G.D.font['16'].image]);
+    await saveReady;
     loading.remove();
     G.setScene(titleScene);
     G.start();

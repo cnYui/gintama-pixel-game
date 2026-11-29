@@ -4,12 +4,12 @@
  "name": "kagura__s12",
  "image": "kagura__s12.png",
  "cell": [
-  49,
-  34
+  41,
+  32
  ],
  "pivot": [
-  15,
-  31
+  12,
+  30
  ],
  "facing": "right",
  "animations": {

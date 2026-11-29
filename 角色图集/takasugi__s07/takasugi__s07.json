@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "takasugi__s07.png",
   "cell": [
-    33,
-    43
+    28,
+    40
   ],
   "pivot": [
-    16,
-    40
+    11,
+    38
   ],
   "facing": "right",
   "animations": {

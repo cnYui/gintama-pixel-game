@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "kamui__s09.png",
   "cell": [
-    31,
-    33
+    26,
+    29
   ],
   "pivot": [
-    17,
-    30
+    11,
+    27
   ],
   "facing": "right",
   "animations": {

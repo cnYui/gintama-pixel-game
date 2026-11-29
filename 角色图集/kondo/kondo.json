@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "kondo.png",
   "cell": [
-    57,
-    54
+    56,
+    48
   ],
   "pivot": [
-    20,
-    43
+    22,
+    41
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.2
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,15 +33,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 45.7
+      "loop_error_px": 50.5
     },
     "run_away": {
       "row": 3,
-      "frames": 14,
+      "frames": 23,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 126.8
+      "loop_error_px": 59.3
     },
     "talk": {
       "row": 4,
@@ -50,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 49.5
+      "loop_error_px": 57.3
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 25.0
+      "loop_error_px": 21.7
     },
     "point": {
       "row": 6,
@@ -203,10 +202,9 @@
     },
     "wave": {
       "row": 28,
-      "frames": 4,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "punch": {
       "row": 29,
@@ -222,11 +220,11 @@
     },
     "stalk": {
       "row": 31,
-      "frames": 1,
+      "frames": 24,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 83.2
+      "loop_error_px": 45.6
     }
   },
   "aliases": {},
@@ -242,10 +240,10 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
     "love",
     "peek",
-    "gloom",
     "portrait_default"
   ],
   "variants": {},

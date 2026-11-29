@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "naraku__s10.png",
   "cell": [
-    27,
-    35
+    28,
+    36
   ],
   "pivot": [
     14,
-    32
+    34
   ],
   "facing": "right",
   "animations": {

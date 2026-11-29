@@ -4,11 +4,11 @@
   "work": "银魂",
   "image": "katsura__s05.png",
   "cell": [
-    32,
-    36
+    27,
+    35
   ],
   "pivot": [
-    19,
+    16,
     33
   ],
   "facing": "right",

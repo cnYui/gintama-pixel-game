@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "kagura__s03.png",
   "cell": [
-    42,
-    31
+    36,
+    33
   ],
   "pivot": [
-    13,
-    28
+    11,
+    30
   ],
   "facing": "right",
   "animations": {

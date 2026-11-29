@@ -20,12 +20,16 @@
     notice: null,       // JRPG 式系统提示（「志村新八 加入了万事屋！」）
     qte: null,          // 按键小游戏：连按 / 看准时机 / 跟着节拍
     timer: null,        // 战斗计时（「天亮还有 30 秒」）：{ label, until }
+    saveNote: null,     // 通关一章自动存档后，顶部弹一下的小标签：{ t, dur, ok }
 
     reset() {
       this.dlg = null; this.choiceBox = null; this.narr = null; this.cards = []; this.chapter = null;
       this.hints = []; this.menu = null; this.boss = null; this.hud = false; this.letterbox = 0; this.letterboxTarget = 0;
-      this.insert = null; this.notice = null; this.qte = null; this.timer = null;
+      this.insert = null; this.notice = null; this.qte = null; this.timer = null; this.saveNote = null;
     },
+    // 存档提示走 drawTop（盖在篇章卡和黑幕上面）：章节一结束马上就是黑幕 + 篇章卡，放在世界层会被盖住
+    notifySave(ok) { this.saveNote = { t: 0, dur: 2.8, ok }; },
+    updateGlobal(dt) { if (this.saveNote && (this.saveNote.t += dt) >= this.saveNote.dur) this.saveNote = null; },
     blocking() { return !!(this.dlg || this.choiceBox || this.narr || this.chapter || this.menu || this.notice || this.qte); },
     // 按键小游戏（返回 Promise）：
     //   { type: 'mash', label, need, time, decay }               连按 J / Enter 把槽打满
@@ -206,6 +210,15 @@
     drawTop(g) {
       if (this.narr && this.narr.onBlack) this.drawNarr(g);
       if (this.menu) this.drawMenu(g);
+      if (this.saveNote) {
+        const n = this.saveNote;
+        const text = n.ok ? '进度已保存' : '这个环境不能保存进度，关掉页面会丢失';
+        const w = G.f12.width(text) + 20, x = Math.round((G.W - w) / 2);
+        g.globalAlpha = Math.max(0, Math.min(1, n.t * 5, (n.dur - n.t) * 3));
+        G.box(g, x, 4, w, 18, { fill: 'rgba(14,16,28,0.88)', border: n.ok ? '#9ad8a0' : '#ff9a8a' });
+        G.f12.draw(g, text, G.W / 2, 7, n.ok ? '#d8ffdc' : '#ffd0c8', { align: 'center' });
+        g.globalAlpha = 1;
+      }
     },
     drawNarr(g) {
       const n = this.narr;
@@ -235,7 +248,7 @@
           const w = img.width * s, h = img.height * s;
           g.save();
           g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
-          g.drawImage(img, fx + Math.round((fw - w) / 2), fy + fh - h + (s === 2 ? 4 : 0), w, h);
+          g.drawImage(img, fx + Math.round((fw - w) / 2), fy + fh - h + (s === 2 && h > fh ? 4 : 0), w, h);   // 放得下就别裁下巴
           g.restore();
         }
         tx = b.x + 46;
@@ -314,7 +327,10 @@
           else if (--q.tries <= 0) { q.result = false; G.audio.sfx('fail', 0.5); }
           else G.audio.sfx('clang', 0.4);
         }
-        if (q.limit && q.t > q.limit && q.result == null) { q.result = false; G.audio.sfx('fail', 0.5); }
+        // 兜底时限：没接上触屏 / 玩家一直没按 / 按键被浏览器吞掉时，
+        // 没有 limit 的 timing 会永远等下去，整段剧情（以及所有调查和出口）被 S.busy 锁死。
+        const limit = Number.isFinite(q.limit) && q.limit > 0 ? q.limit : 10;
+        if (q.t > limit && q.result == null) { q.result = false; G.audio.sfx('fail', 0.5); }
       } else if (q.type === 'rhythm') {
         const win = q.window || 0.16;
         if (press) {
@@ -378,7 +394,9 @@
       const img = n.who && G.head(n.who, n.expr || 'happy');
       if (img && G.ready(img)) {
         g.save(); g.beginPath(); g.rect(x0 + 4, y0 + 3, 40, bh - 6); g.clip();
-        g.drawImage(img, x0 + 6, y0 + bh - 4 - img.height * 2 + 6, img.width * 2, img.height * 2);
+        // 放得下就整张贴到框底；太高的才往下探、裁掉底边
+        const nw = img.width * 2, nh = img.height * 2;
+        g.drawImage(img, x0 + 4 + Math.round((40 - nw) / 2), y0 + bh - 3 - nh + (nh > bh - 6 ? 6 : 0), nw, nh);
         g.restore();
       }
       const tx = x0 + 50;

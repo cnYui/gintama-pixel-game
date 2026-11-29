@@ -4,12 +4,12 @@
  "name": "shouyou__s11",
  "image": "shouyou__s11.png",
  "cell": [
-  44,
-  40
+  42,
+  39
  ],
  "pivot": [
-  17,
-  33
+  16,
+  34
  ],
  "facing": "right",
  "animations": {

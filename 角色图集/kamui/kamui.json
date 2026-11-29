@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "kamui.png",
   "cell": [
-    60,
-    60
+    50,
+    47
   ],
   "pivot": [
-    25,
-    50
+    20,
+    41
   ],
   "facing": "right",
   "animations": {
@@ -25,32 +25,31 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
-      "frames": 14,
+      "frames": 9,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 95.6
+      "loop_error_px": 170.0
     },
     "run_away": {
       "row": 3,
-      "frames": 7,
+      "frames": 5,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 145.2
+      "loop_error_px": 194.4
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.0
+      "loop_error_px": 53.5
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 13.4
+      "loop_error_px": 20.2
     },
     "point": {
       "row": 6,
@@ -142,7 +141,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 12.5
+      "loop_error_px": 13.6
     },
     "land": {
       "row": 19,
@@ -240,10 +239,8 @@
   "aliases": {},
   "expressions": [
     "normal",
-    "smile",
     "blink",
     "talk",
-    "open_eyes",
     "angry",
     "shout",
     "shock",
@@ -252,7 +249,10 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
+    "smile",
+    "open_eyes",
     "determined",
     "evil",
     "cool",

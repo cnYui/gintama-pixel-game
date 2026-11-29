@@ -291,7 +291,7 @@ def lineup(ids):
     img = img.resize((img.width * S, img.height * S), Image.NEAREST)
     for i, cid in enumerate(ids):
         r, c = divmod(i, per)
-        name = get_def(cid).name
+        name = getattr(get_def(cid.split("__")[0]), "name", cid)
         draw_text(img, (c * cw_) * S + 4, (r * ch_ + ch_ - 14) * S, f"{name[:4]}", (255, 255, 255), outline=(0, 0, 0))
     img.save(os.path.join(OUT, "总览.png"))
 

@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "ito__s08.png",
   "cell": [
-    28,
+    25,
     37
   ],
   "pivot": [
-    15,
-    34
+    11,
+    35
   ],
   "facing": "right",
   "animations": {

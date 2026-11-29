@@ -4,6 +4,87 @@
   const G = window.G;
   G.flags = {};
 
+  function adReviveEnabled(spec) { return !!(G.ads && G.ads.enabled() && !(spec && spec.practice)); }
+  function parked() { return new Promise(() => {}); }
+  function standUp(a) {
+    Object.assign(a, { hp: a.maxHp, state: 'idle', stateT: 0, dead: false, remove: false,
+      hold: false, script: null, z: 0, vx: 0, vz: 0, air: false, atk: null, koFly: null,
+      frozen: null, rot: 0, invuln: 3, alpha: 1, visible: true });
+    a.play(a.idleAnim, { restart: true });
+  }
+  function reviveHere(people) {
+    const W = G.world, st = W.stage;
+    people.filter(Boolean).forEach((a) => {
+      if (a !== W.player && a.hp > 0 && a.state !== 'down' && !a.dead) return;
+      // 同伴可能已被世界移出列表，仍使用剧情持有的原对象。
+      standUp(a);
+      if (st.actors.indexOf(a) < 0) st.add(a);
+    });
+    W.shots = [];
+    W.enemies().forEach((e) => {
+      people.filter(Boolean).forEach((a) => {
+        if (Math.abs(e.x - a.x) < 55 && Math.abs(e.y - a.y) < 24) {
+          const dir = e.x < a.x ? -1 : 1;
+          const lock = st.lock || { x0: st.x0, x1: st.x1 };
+          let target = G.clamp(a.x + dir * 60, lock.x0 + 8, lock.x1 - 8);
+          // 靠墙时原方向可能没有退路，选另一边，避免把敌人夹回玩家脚边。
+          const other = G.clamp(a.x - dir * 60, lock.x0 + 8, lock.x1 - 8);
+          if (Math.abs(target - a.x) < 40 && Math.abs(other - a.x) > Math.abs(target - a.x)) target = other;
+          e.x = target;
+        }
+      });
+      e.cool = Math.max(e.cool || 0, 1.2);
+      e.state = 'idle'; e.stateT = 0; e.atk = null; e.vx = 0; e.emote = null;
+      e.play(e.idleAnim);
+    });
+    G.input.down = {}; G.input.endStep();
+  }
+  async function askRevive(who, scene, runId) {
+    const pending = { runId: runId };
+    G.revivePending = pending;
+    const release = () => { if (G.revivePending === pending) G.revivePending = null; };
+    for (;;) {
+      if (G.runId !== runId) { release(); return parked(); }
+      const free = G.ads.adFree();
+      const r = await G.ui.openMenu(who + '倒下了……',
+        [free ? '复活（已免广告）' : '看广告复活', '本章从头开始', '回到标题'],
+        { note: free ? null : '不看广告就从本章开头重新开始' });
+      if (G.runId !== runId) { release(); return parked(); }
+      if (r === 2) { release(); G.world.runner = null; G.goTitle(); return parked(); }
+      if (r === 1) {
+        // playFrom 已清空计时器、等待、世界和 HUD；补清旧输入及音频淡出队列。
+        G.input.down = {}; G.input.endStep();
+        G.audio.stopMusic(0);
+        G.audio.fades.forEach((f) => f.el.pause()); G.audio.fades = [];
+        Object.keys(G.audio.pools).forEach((key) => G.audio.pools[key].forEach((el) => el.pause()));
+        G.world.runner = null; G.world.focus = null;
+        release(); G.playFrom(G.lastChapter);
+        return parked();
+      }
+      if (free) { release(); return; }
+      const loading = { title: '广告加载中……', options: [], idx: 0, res: () => {} };
+      G.ui.menu = loading;
+      const restoreAudio = G.audio.pauseForAd();
+      const waiting = { runId: runId, finish: (resume) => {
+        if (G.adWaiting !== waiting) return;
+        G.adWaiting = null;
+        restoreAudio(resume);
+        if (!resume && G.ads.cancel) G.ads.cancel();
+      } };
+      G.adWaiting = waiting;
+      let result;
+      try { result = await G.ads.watch(scene); }
+      catch (e) { result = { success: false, technical: true }; }
+      if (G.runId !== runId) { waiting.finish(false); release(); return parked(); }
+      waiting.finish(true);
+      if (G.ui.menu === loading) G.ui.menu = null;
+      G.input.down = {}; G.input.endStep();
+      if (result && result.success === true) { release(); return; }
+      const message = result && !result.technical ? '看完广告才能复活' : '广告暂时看不了，稍后再试';
+      G.ui.hint(message, 5);
+    }
+  }
+
   const S = (G.S = {
     busy: false,
     get flags() { return G.flags; },
@@ -15,7 +96,20 @@
       const W = G.world;
       W.free = false;
       const runId = G.runId;
-      try { await fn(this); } catch (e) { console.error(e); }
+      try { await fn(this); } catch (e) {
+        console.error(e);
+        // 剧情半路抛错时至少把玩家从剧情姿势/战斗边界/未关闭的对话框里放出来，
+        // 避免出现“什么都调查不了，也出不去”的假死状态。
+        if (G.ui) {
+          G.ui.qte = null; G.ui.dlg = null; G.ui.narr = null; G.ui.choiceBox = null;
+          G.ui.notice = null; G.ui.waitKey = false;
+        }
+        if (W.player) {
+          W.player.hold = false; W.player.state = 'idle';
+          W.player.z = 0; W.player.vz = 0; W.player.air = false; W.player.atk = null;
+        }
+        if (W.stage) W.stage.lock = null;
+      }
       if (runId !== G.runId) return;
       this.busy = false;
       if (o.keepLocked !== true && W.stage) W.free = true;
@@ -77,7 +171,12 @@
     },
     unprop(p) { const st = G.world.stage; if (st && p) st.props = st.props.filter((q) => q !== p); },
     // 逐帧动画：fn(k, dt)，k 从 0 走到 1，dur 秒后结束
-    animate(dur, fn) { return new Promise((res) => G.world.anims.push({ t: 0, dur: Math.max(1e-4, dur), fn, res })); },
+    animate(dur, fn) {
+      // NaN / Infinity 会让 k 永远小于 1，await 就永远不返回；0/负数按最小一帧处理。
+      const n = Number(dur);
+      const d = Number.isFinite(n) && n > 0 ? n : 1e-4;
+      return new Promise((res) => G.world.anims.push({ t: 0, dur: d, fn, res }));
+    },
     // 按键小游戏（见 ui.startQte）：连按、看准时机、跟着节拍
     mash(o) { return G.ui.startQte(Object.assign({ type: 'mash', label: '连按 J！', need: 18, time: 4, decay: 2.5 }, o)); },
     timing(o) { return G.ui.startQte(Object.assign({ type: 'timing', label: '看准时机按 J！', speed: 1.1, zone: [0.42, 0.58], tries: 1 }, o)); },
@@ -89,7 +188,7 @@
       if (x && typeof x === 'object') { const a = this.actor(x); x = a.x; y = a.y - a.z + (y || -24); }
       const z0 = W.zoom || { k: 1, x: x != null ? x : 0, y: y != null ? y : 0 };
       const to = { k, x: x != null ? x : z0.x, y: y != null ? y : z0.y };
-      if (dur <= 0) { W.zoom = k > 1.001 ? to : null; return Promise.resolve(); }
+      if (!Number.isFinite(dur) || dur <= 0) { W.zoom = k > 1.001 ? to : null; return Promise.resolve(); }
       const from = Object.assign({}, z0);
       return this.animate(dur, (u) => {
         const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
@@ -118,6 +217,7 @@
     //   o.ride = 载具（同 Actor.ride）；o.onTick(dt, t) 每帧回调（放炮弹之类）；输了从头再来
     async runner(o) {
       const W = G.world, st = W.stage, p = W.player;
+      const runId = G.runId;
       const cam0 = o.cam0 != null ? o.cam0 : st.camX;
       for (let attempt = 0; ; attempt++) {
         const obs = (o.obstacles || []).map((ob) => Object.assign({ done: false }, ob));
@@ -130,6 +230,8 @@
         W.free = true;
         let t = 0, lost = false, finished = false;
         const tick = (dt) => {
+          // 233 下终点和死亡同帧时也先结算死亡，不能靠镜头到达终点绕过复活。
+          if (adReviveEnabled() && p.hp <= 0) { p.hp = 0; lost = true; return true; }
           t += dt;
           st.camTarget = Math.min(o.endX, st.camTarget + (o.speed || 90) * dt);
           if (st.camTarget >= o.endX && st.camX >= o.endX - 2) { finished = true; return true; }
@@ -149,7 +251,19 @@
         };
         W.ticks.push(tick);
         W.runner = { obs };     // 给自动测试看的（障碍还剩哪些）
-        await G.until(() => lost || finished);
+        for (;;) {
+          await G.until(() => lost || finished);
+          if (G.runId !== runId) return parked();
+          if (!lost || !adReviveEnabled()) break;
+          W.free = false;
+          p.state = 'down'; p.play('hit', { restart: true });
+          await askRevive(p.name, 'runner_revive', runId);
+          reviveHere([p]);
+          lost = false;
+          W.free = true;
+          // 死亡时 tick 返回 true，已被世界移除；闭包仍保留镜头、障碍和段内时间。
+          W.ticks.push(tick);
+        }
         W.runner = null;
         W.free = false;
         props.forEach((pr) => pr && this.unprop(pr));
@@ -171,7 +285,7 @@
       const st = G.world.stage;
       const tk = this.talker;
       const a = o.actor ? this.actor(o.actor)
-        : st && (st.find(who === G.world.player?.cid ? 'player' : who) || (tk && who && tk.cid.split('__')[0] === who ? tk : null));
+        : st && (st.find(who === (G.world.player && G.world.player.cid) ? 'player' : who) || (tk && who && tk.cid.split('__')[0] === who ? tk : null));
       const speaker = a || (who === (G.world.player && G.world.player.cid) ? G.world.player : null);
       let talked = false;
       if (speaker && !speaker.hold && !speaker.script && speaker.atlas.has('talk') && speaker.state !== 'attack' && speaker.state !== 'walk') {
@@ -261,7 +375,7 @@
       if (o.fade !== false) await G.fade(0, 0.4);
     },
 
-    // ---------------- 战斗：一波波打；输了弹“再来一次”，从这场战斗重新开始
+    // ---------------- 战斗：233 阵亡保留当前波次等广告复活；其他平台/练习战仍免费重试
     //   spec.allies  = 一起打的同伴（id），战斗时变成 'ally'，打完变回普通 NPC（照样跟着走）
     //   spec.endWhen = 剧情喊停的条件（比如头目血量见底，换阿妙出场收拾），成立就算赢
     //   敌人可选：minHp（打不死，留一口气）、koTo / onKo（被打飞的落点和落地后的剧情，比如打穿墙）
@@ -269,8 +383,10 @@
     //   spec.events  = [{ when: (t) => 条件（t = 这场打了几秒）, run: async (S) => 剧情 }]：中途停下来演一段再接着打
     //   spec.timer   = { label: '天亮还有 ', until: 秒 }：右上角倒计时（配合 endWhen 用）
     //   spec.reinforce = { every: 秒, max: 同时最多几个, make: (i) => 敌人写法 }：打的过程中不断有人从两边冲进来
+    //   spec.practice = true：剧情明确允许输的练习战，保留免费重试
     async fight(spec) {
       const W = G.world, st = W.stage, p = W.player;
+      const runId = G.runId;
       const prevMusic = G.audio.name;
       st.lock = { x0: spec.arena[0], x1: spec.arena[1] };
       st.camTarget = null; W.focus = null;
@@ -363,15 +479,26 @@
           for (const a of spawned) a.facing = p.x > a.x ? 1 : -1;
           if (spec.onWave) await spec.onWave(this, wi, spawned, attempt);
           W.combat = true; W.free = true;
-          const down = () => p.state === 'down' || (vip && vip.state === 'down');
+          const down = () => p.state === 'down' || p.hp <= 0 || (vip && (vip.state === 'down' || vip.hp <= 0));
           for (;;) {
             let ev = null;
             await G.until(() => {
+              if (down()) return true;
               if (W.enemies().length === 0 && !spec.survive) return true;
               if (down() || (spec.endWhen && spec.endWhen())) return true;
               ev = evs.find((e) => !e.fired && e.when(W.fightT));
               return !!ev;
             });
+            if (G.runId !== runId) return parked();
+            if (down() && adReviveEnabled(spec)) {
+              W.free = false;
+              const who = vip && (vip.state === 'down' || vip.hp <= 0) ? vip.name : p.name;
+              p.state = 'down'; p.play('hit', { restart: true });
+              await askRevive(who, 'fight_revive', runId);
+              reviveHere([p].concat(allies, vip ? [vip] : []));
+              W.free = true;
+              continue;
+            }
             if (!ev) break;
             // 剧情事件：停手、演一段、接着打
             ev.fired = true;

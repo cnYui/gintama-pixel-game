@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "amanto_pig.png",
   "cell": [
-    53,
-    48
+    51,
+    43
   ],
   "pivot": [
     19,
-    39
+    38
   ],
   "facing": "right",
   "animations": {
@@ -18,16 +18,14 @@
       "frames": 12,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.4
+      "seamless": true
     },
     "walk": {
       "row": 1,
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.2
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -35,15 +33,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 40.6
+      "loop_error_px": 51.4
     },
     "run_away": {
       "row": 3,
-      "frames": 14,
+      "frames": 23,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 106.3
+      "loop_error_px": 50.2
     },
     "talk": {
       "row": 4,
@@ -51,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 51.7
+      "loop_error_px": 53.4
     },
     "shout": {
       "row": 5,
@@ -59,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 16.0
+      "loop_error_px": 21.2
     },
     "point": {
       "row": 6,
@@ -250,6 +248,7 @@
     "hurt",
     "smug",
     "gloom",
+    "sleep",
     "portrait_default"
   ],
   "variants": {},

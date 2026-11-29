@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "katsura.png",
   "cell": [
-    57,
-    50
+    51,
+    45
   ],
   "pivot": [
-    23,
-    40
+    19,
+    38
   ],
   "facing": "right",
   "animations": {
@@ -25,32 +25,31 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 3.6
+      "seamless": true
     },
     "run": {
       "row": 2,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 33.2
+      "loop_error_px": 95.9
     },
     "run_away": {
       "row": 3,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 63.4
+      "loop_error_px": 97.7
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.4
+      "loop_error_px": 51.3
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.4
+      "loop_error_px": 20.4
     },
     "point": {
       "row": 6,
@@ -241,7 +240,6 @@
     "blink",
     "talk",
     "angry",
-    "determined",
     "shout",
     "shock",
     "happy",
@@ -249,8 +247,9 @@
     "cry",
     "hurt",
     "smug",
-    "sleep",
     "gloom",
+    "sleep",
+    "determined",
     "portrait_default"
   ],
   "variants": {},

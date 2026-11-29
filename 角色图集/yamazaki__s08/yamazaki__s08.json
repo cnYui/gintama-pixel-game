@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "yamazaki__s08.png",
   "cell": [
-    31,
-    36
+    24,
+    34
   ],
   "pivot": [
-    15,
-    33
+    11,
+    32
   ],
   "facing": "right",
   "animations": {

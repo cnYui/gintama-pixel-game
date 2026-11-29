@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "hijikata__s05.png",
   "cell": [
-    43,
+    41,
     37
   ],
   "pivot": [
-    12,
-    34
+    11,
+    35
   ],
   "facing": "right",
   "animations": {

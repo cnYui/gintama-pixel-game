@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "shouyou.png",
   "cell": [
-    53,
-    50
+    52,
+    45
   ],
   "pivot": [
-    19,
-    40
+    20,
+    39
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 6.2
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 31.6
+      "loop_error_px": 48.0
     },
     "run_away": {
       "row": 3,
@@ -42,7 +41,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 50.8
+      "loop_error_px": 49.8
     },
     "talk": {
       "row": 4,
@@ -50,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.2
+      "loop_error_px": 26.7
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.0
+      "loop_error_px": 21.3
     },
     "point": {
       "row": 6,
@@ -239,17 +238,18 @@
     "normal",
     "blink",
     "talk",
-    "smile",
-    "happy",
-    "determined",
     "angry",
     "shout",
     "shock",
+    "happy",
     "sad",
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
+    "smile",
+    "determined",
     "portrait_default"
   ],
   "variants": {},

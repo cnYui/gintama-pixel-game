@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "harusame__s07.png",
   "cell": [
-    27,
-    42
+    26,
+    43
   ],
   "pivot": [
-    14,
-    39
+    13,
+    41
   ],
   "facing": "right",
   "animations": {

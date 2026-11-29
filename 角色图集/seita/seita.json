@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "seita.png",
   "cell": [
-    36,
-    40
+    34,
+    36
   ],
   "pivot": [
-    18,
-    31
+    17,
+    30
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.2
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,23 +33,23 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 21.3
+      "loop_error_px": 30.8
     },
     "run_away": {
       "row": 3,
-      "frames": 14,
+      "frames": 23,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 65.7
+      "loop_error_px": 31.2
     },
     "talk": {
       "row": 4,
-      "frames": 1,
+      "frames": 12,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 29.2
+      "loop_error_px": 14.7
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 7.0
+      "loop_error_px": 11.5
     },
     "point": {
       "row": 6,
@@ -226,7 +225,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 9.3
+      "loop_error_px": 13.6
     },
     "push_still": {
       "row": 32,
@@ -242,7 +241,6 @@
     "normal",
     "blink",
     "talk",
-    "determined",
     "angry",
     "shout",
     "shock",
@@ -251,7 +249,9 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
+    "determined",
     "portrait_default"
   ],
   "variants": {},

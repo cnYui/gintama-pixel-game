@@ -1065,46 +1065,69 @@
   // ================================================================ 天亮：最后一斩 → 碎成光 → 松阳
   async function finalStrike(S, cx) {
     const p = S.player, st = G.world.stage, ut = S.actor('utsuro'), tk = S.actor('takasugi');
-    for (const e of st.actors) if (e.team === 'enemy' && e !== ut) e.remove = true;
-    ut.team = 'npc'; G.ui.boss = null; G.ui.hud = false;
-    F().dawnDone = true;
-    Object.assign(st.state, { dawn: 1, armada: 0.5, sunX: 292, sunY: 152, rays: 0 });
-    S.flash(0.3, 0.8, '#fff4dc');
-    G.ui.letterboxTarget = 22;
-    if (tk) tk.visible = false;
-    p.x = cx + 80; p.y = FY; p.facing = 1;
-    S.pose(p, 'ready');
-    ut.x = cx + 306; ut.y = FY; ut.facing = -1; ut.visible = true; ut.alpha = 1; ut.tint = null;
-    S.pose(ut, 'utsuro_ready_glow');
-    await S.say(null, '——天，亮了。');
-    for (let n = 0; ; n++) {
-      const ok = await S.timing({ label: '最后一斩！看准时机按 J', speed: 1.2, zone: [0.44, 0.58], tries: 2 });
-      if (ok) break;
-      S.shake(2, 0.2); S.sfx('clang', 0.6);
-      await S.say('gintoki', n ? '……再来一次！' : '……还没完！', { expr: 'angry' });
+    let ok = false;
+    try {
+      for (const e of st.actors) if (e.team === 'enemy' && e !== ut) e.remove = true;
+      ut.team = 'npc'; G.ui.boss = null; G.ui.hud = false;
+      F().dawnDone = true;
+      Object.assign(st.state, { dawn: 1, armada: 0.5, sunX: 292, sunY: 152, rays: 0 });
+      S.flash(0.3, 0.8, '#fff4dc');
+      G.ui.letterboxTarget = 22;
+      if (tk) tk.visible = false;
+      p.x = cx + 80; p.y = FY; p.facing = 1;
+      S.pose(p, 'ready');
+      ut.x = cx + 306; ut.y = FY; ut.facing = -1; ut.visible = true; ut.alpha = 1; ut.tint = null;
+      S.pose(ut, 'utsuro_ready_glow');
+      await S.say(null, '——天，亮了。');
+      // 最后一斩：QTE 自身 8 秒兜底，最多试 3 次。三次都没按中（或某些设备上
+      // 触屏输入没接上）也必须继续斩下去，否则这里会永远 await，剧情锁死。
+      // 失败提示用不阻塞的 hint，避免“超时后又卡在对话”把兜底重新堵死。
+      for (let n = 0; n < 3; n++) {
+        const hit = await S.timing({ label: '最后一斩！看准时机按 J', speed: 1.2, zone: [0.44, 0.58], tries: 2, limit: 8 });
+        if (hit) break;
+        S.shake(2, 0.2); S.sfx('clang', 0.6);
+        if (n < 2) { S.hint(n ? '……再来一次！' : '……还没完！', 1.2); await S.wait(1.0); }
+      }
+      // G2：冲刺、错身而过
+      S.sfx('dash', 1.0);
+      S.pose(p, 'run'); S.pose(ut, 'utsuro_run_glow');
+      S.zoom(1.9, cx + 192, 146, 0.5);
+      await S.animate(0.5, (u) => { const k = easeIn(u); p.x = G.lerp(cx + 80, cx + 214, k); ut.x = G.lerp(cx + 306, cx + 170, k); });
+      S.zoom(1, null, null, 0);
+      const imp = overlay((g) => g.drawImage(im('impact_g2'), 0, 0), null, -10);
+      S.sfx('slash_big', 1.0); S.sfx('impact', 1.0);
+      p.x = cx + 262; ut.visible = false;
+      S.pose(p, 'attack', { freeze: 7 });
+      await S.wait(0.1);
+      unoverlay(imp);
+      overlay((g, u) => {
+        const wd = Math.floor(10 * (1 - seg(u, 0, 0.3))) + 1;
+        g.lineCap = 'butt';
+        g.strokeStyle = INK; g.lineWidth = wd + 4; g.beginPath(); g.moveTo(-10, 196); g.lineTo(G.W + 10, 64); g.stroke();
+        g.strokeStyle = '#fff'; g.lineWidth = wd; g.beginPath(); g.moveTo(-10, 196); g.lineTo(G.W + 10, 64); g.stroke();
+      }, 0.3, 4);
+      S.flash(0.5, 0.9);
+      S.shake(5, 0.35);
+      await shatter(S, cx);
+      await sunrise(S, cx);
+      ok = true;
+    } catch (e) {
+      console.error('第十三章最后一斩/日出出错：', e);
+    } finally {
+      // 兜底：正常走完（ok）时由 sunrise 收尾；中途出错则强制交还控制权，
+      // 不能让玩家停在没有黑幕、没有对话框、也走不动的过场里。
+      if (!ok) {
+        G.ui.letterboxTarget = 0;
+        S.zoom(1, null, null, 0);
+        if (p) {
+          p.hold = false; p.state = 'idle'; p.visible = true;
+          p.z = 0; p.vz = 0; p.air = false; p.atk = null;
+        }
+        clearOverlays();
+        G.fadeAlpha = 1;
+        if (!F().ch13Done) F().ch13Done = true;
+      }
     }
-    // G2：冲刺、错身而过
-    S.sfx('dash', 1.0);
-    S.pose(p, 'run'); S.pose(ut, 'utsuro_run_glow');
-    S.zoom(1.9, cx + 192, 146, 0.5);
-    await S.animate(0.5, (u) => { const k = easeIn(u); p.x = G.lerp(cx + 80, cx + 214, k); ut.x = G.lerp(cx + 306, cx + 170, k); });
-    S.zoom(1, null, null, 0);
-    const imp = overlay((g) => g.drawImage(im('impact_g2'), 0, 0), null, -10);
-    S.sfx('slash_big', 1.0); S.sfx('impact', 1.0);
-    p.x = cx + 262; ut.visible = false;
-    S.pose(p, 'attack', { freeze: 7 });
-    await S.wait(0.1);
-    unoverlay(imp);
-    overlay((g, u) => {
-      const wd = Math.floor(10 * (1 - seg(u, 0, 0.3))) + 1;
-      g.lineCap = 'butt';
-      g.strokeStyle = INK; g.lineWidth = wd + 4; g.beginPath(); g.moveTo(-10, 196); g.lineTo(G.W + 10, 64); g.stroke();
-      g.strokeStyle = '#fff'; g.lineWidth = wd; g.beginPath(); g.moveTo(-10, 196); g.lineTo(G.W + 10, 64); g.stroke();
-    }, 0.3, 4);
-    S.flash(0.5, 0.9);
-    S.shake(5, 0.35);
-    await shatter(S, cx);
-    await sunrise(S, cx);
   }
   // 碎成光：每一粒从身体上剥下来，往上飘，被吸向头顶上方那一点，颜色变成晨光
   function drawShatter(g, d, sx) {

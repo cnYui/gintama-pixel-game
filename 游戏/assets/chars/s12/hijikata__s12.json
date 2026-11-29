@@ -4,12 +4,12 @@
  "name": "hijikata__s12",
  "image": "hijikata__s12.png",
  "cell": [
-  28,
+  24,
   36
  ],
  "pivot": [
-  15,
-  33
+  11,
+  34
  ],
  "facing": "right",
  "animations": {

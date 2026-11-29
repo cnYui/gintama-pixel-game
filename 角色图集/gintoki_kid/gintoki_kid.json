@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "gintoki_kid.png",
   "cell": [
-    50,
-    48
+    46,
+    40
   ],
   "pivot": [
-    19,
-    35
+    17,
+    30
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 22.9
+      "loop_error_px": 27.6
     },
     "run_away": {
       "row": 3,
@@ -42,7 +41,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 33.4
+      "loop_error_px": 29.5
     },
     "talk": {
       "row": 4,
@@ -50,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 18.0
+      "loop_error_px": 14.1
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 6.4
+      "loop_error_px": 11.1
     },
     "point": {
       "row": 6,
@@ -187,7 +186,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 10.0
+      "loop_error_px": 14.0
     },
     "think": {
       "row": 26,
@@ -227,9 +226,7 @@
     "normal",
     "blink",
     "talk",
-    "chew",
     "angry",
-    "determined",
     "shout",
     "shock",
     "happy",
@@ -237,7 +234,10 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
+    "chew",
+    "determined",
     "portrait_default"
   ],
   "variants": {},

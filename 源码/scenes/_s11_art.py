@@ -773,6 +773,13 @@ def _unbandage(a, eye_rows=4):
 def takasugi_young(pose="idle", t=0.0, p=None, expr=None, facing=1, **kw):
     """Adult Takasugi sprite with BOTH eyes (Joui-war era, before the bandage).
     Returns (sprite, ax, ay) like chars.render_sprite. Do not pass rot."""
+    from chars import get_def, register, _jojo
+    if getattr(get_def("takasugi"), "jj", None) is not None:
+        if get_def("takasugi_young_jj") is None:
+            young = _jojo.variant(get_def("takasugi"), "takasugi__young")
+            young.id = "takasugi_young_jj"
+            register(young)
+        return render_sprite("takasugi_young_jj", pose, t, p, expr, facing, **kw)
     spr, ax, ay = render_sprite("takasugi", pose, t, p, expr, 1, **kw)
     a = np.array(spr)
     # shouting mouths sit on row 13 -> only mirror the eye rows 10..12 then
@@ -810,6 +817,9 @@ class _YoungTakasugiSpeaker:
         return getattr(self._base(), "voice", 1.0)
 
     def head(self, expr):
+        if getattr(self._base(), "jj", None) is not None:
+            from chars import _jojo
+            return _jojo.variant(self._base(), "takasugi__young").head(expr)
         a = np.array(self._base().head(expr).convert("RGBA"))
         return Image.fromarray(_unbandage(a), "RGBA")
 

@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "townswoman.png",
   "cell": [
-    41,
-    43
+    35,
+    38
   ],
   "pivot": [
-    21,
-    37
+    17,
+    33
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 28.1
+      "loop_error_px": 30.7
     },
     "run_away": {
       "row": 3,
@@ -42,15 +41,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 41.9
+      "loop_error_px": 36.8
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 16.0
+      "loop_error_px": 44.8
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.5
+      "loop_error_px": 20.0
     },
     "point": {
       "row": 6,
@@ -257,6 +256,8 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
+    "sleep",
     "portrait_default"
   ],
   "variants": {

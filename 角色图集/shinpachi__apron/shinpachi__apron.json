@@ -4,11 +4,11 @@
   "work": "银魂",
   "image": "shinpachi__apron.png",
   "cell": [
-    50,
-    44
+    46,
+    40
   ],
   "pivot": [
-    19,
+    18,
     35
   ],
   "facing": "right",
@@ -29,27 +29,27 @@
     },
     "run": {
       "row": 2,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 23.5
+      "loop_error_px": 91.3
     },
     "run_away": {
       "row": 3,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 33.6
+      "loop_error_px": 93.7
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 12.7
+      "loop_error_px": 51.9
     },
     "shout": {
       "row": 5,
@@ -57,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 10.3
+      "loop_error_px": 19.8
     },
     "point": {
       "row": 6,

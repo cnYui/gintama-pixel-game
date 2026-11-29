@@ -4,11 +4,11 @@
  "work": "银魂",
  "image": "s14_extra.png",
  "cell": [
-  59,
+  60,
   57
  ],
  "pivot": [
-  18,
+  19,
   52
  ],
  "facing": "right",
@@ -79,11 +79,11 @@
   },
   "shinpachi_run_shock": {
    "row": 10,
-   "frames": 23,
+   "frames": 14,
    "fps": 12,
    "kind": "loop",
    "seamless": "approx",
-   "loop_error_px": 24.2
+   "loop_error_px": 91.5
   },
   "hijikata_idle_afro": {
    "row": 11,
@@ -104,8 +104,7 @@
    "frames": 15,
    "fps": 12,
    "kind": "loop",
-   "seamless": "approx",
-   "loop_error_px": 0.2
+   "seamless": true
   },
   "otae_idle_dark": {
    "row": 14,
@@ -113,7 +112,7 @@
    "fps": 12,
    "kind": "loop",
    "seamless": "approx",
-   "loop_error_px": 24.3
+   "loop_error_px": 28.9
   },
   "elizabeth_sign_没错": {
    "row": 15,

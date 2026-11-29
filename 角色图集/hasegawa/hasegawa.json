@@ -4,11 +4,11 @@
   "work": "银魂",
   "image": "hasegawa.png",
   "cell": [
-    38,
-    40
+    39,
+    41
   ],
   "pivot": [
-    19,
+    20,
     36
   ],
   "facing": "right",
@@ -33,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 28.1
+      "loop_error_px": 48.3
     },
     "run_away": {
       "row": 3,
@@ -41,7 +41,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 43.8
+      "loop_error_px": 47.7
     },
     "talk": {
       "row": 4,
@@ -49,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 16.4
+      "loop_error_px": 27.1
     },
     "shout": {
       "row": 5,
@@ -57,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.2
+      "loop_error_px": 21.0
     },
     "point": {
       "row": 6,
@@ -248,8 +248,8 @@
     "hurt",
     "smug",
     "gloom",
-    "determined",
     "sleep",
+    "determined",
     "portrait_default"
   ],
   "variants": {},
