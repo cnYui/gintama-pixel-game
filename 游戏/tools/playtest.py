@@ -22,7 +22,8 @@ import time
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-GAME = os.path.dirname(HERE)
+# 可对构建成品跑同一条真实路线，避免只验证源码而漏掉 WebP 分包问题。
+GAME = os.environ.get("PLAYTEST_GAME_ROOT") or os.path.dirname(HERE)
 OUT = os.environ.get("PLAYTEST_OUT") or os.path.join(HERE, "_playtest")
 os.makedirs(OUT, exist_ok=True)
 URL = "file:///" + os.path.join(GAME, "index.html").replace("\\", "/")
@@ -827,7 +828,7 @@ def run(which="all", lose=False, record=None, until=None):
         page.on("pageerror", lambda e: errors.append(f"[pageerror] {e}"))
         if record:
             page.expose_function("__recSave", lambda k, b64: files[k].write(base64.b64decode(b64)))
-        page.goto(url)
+        page.goto(url, wait_until="domcontentloaded", timeout=120000)
         page.wait_for_function("() => window.G && G.scene && G.f12", timeout=60000)
         time.sleep(1.0)
         T = Tester(page, lose, watch=bool(record))

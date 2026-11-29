@@ -102,7 +102,9 @@ def patch(rel, subs):
         assert n == cnt, f'{rel}: 补丁 {pat!r} 命中 {n} 次，应为 {cnt}'
     wr(os.path.join(OUT, rel), s)
 
-patch('main.js', [(r"/\\\.png\$/i\.test\(o\)", r"/\\.(png|webp)$/i.test(o)", 1)])
+main_image_refs = re.findall(r"['\"](assets/[^'\"]+\.png)['\"]", rd(os.path.join(G, 'main.js')))
+patch('main.js', [(r"/\\\.png\$/i\.test\(o\)", r"/\\.(png|webp)$/i.test(o)", 1)] +
+      [(re.escape(path), safe(path[:-4] + '.webp'), main_image_refs.count(path)) for path in sorted(set(main_image_refs))])
 patch('story/stages.js', [(r"(assets/[^'\"]+)\.png", r"\1.webp", 3)])
 patch('engine/core.js', [(r"im = new Image\(\); im\.src = src;", "im = new Image(); im.src = (window.PACK && window.PACK[src]) || src;", 1)] if PACK else [])
 patch('engine/touch.js', [] if (WEB or EAZO) else [(r"const reqFs = de\.requestFullscreen \|\| de\.webkitRequestFullscreen;",
