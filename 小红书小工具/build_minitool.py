@@ -109,7 +109,7 @@ patch('engine/touch.js', [] if (WEB or EAZO) else [(r"const reqFs = de\.requestF
                            "const reqFs = null;       // 小红书小工具容器禁用 requestFullscreen：置空后下面会自动隐藏全屏按钮", 1)]
       + ([(re.escape('if (primed || !T.ios || !G.D.audio) return;'), 'if (primed || !T.ios || !G.D.audio || G.audio.web) return;', 1)] if AUDIO else []))   # 带声音版：iOS 的 blob 静音 wav 预热会被容器 CSP 拦，用不着了
 # Chrome 61（Android 8.1 出厂 WebView）兼容：官方文档要求 ES2017；es2017_check.js 扫出来的写法在这里改成等价的老写法
-COMPAT = {'script.js': [(re.escape('G.world.player?.cid'), '(G.world.player && G.world.player.cid)', 1)]}
+COMPAT = {}      # script.js 原来要改的 ?. 写法源码里已经改掉；漏网的新语法由下面的 es2017_check 拦
 for f in os.listdir(os.path.join(G, 'engine')):
     if f.endswith('.js') and f not in ('touch.js', 'core.js'): patch(f'engine/{f}', COMPAT.get(f, []))
 for f in os.listdir(os.path.join(G, 'story')):
