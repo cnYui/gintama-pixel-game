@@ -40,6 +40,7 @@
 
   let primed = false;
   function resumeAll() {                                   // 必须在手势里调用才有效；多调无害
+    if (G.audio && G.audio.adPaused) return;               // 看广告时点屏幕 / 切回前台也不能把游戏声音放出来
     if (ctx.state !== 'running') { try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* 忽略 */ } }
     if (media && media.paused) {
       try {
@@ -125,6 +126,15 @@
     cur: null,
     token: 0,
     ducked: false,
+    // 看广告时整体挂起 WebAudio 和媒体流输出；返回的函数在广告结束后恢复（resume=false 时只解除暂停标记）
+    pauseForAd() {
+      this.adPaused = true;
+      adapter.pause();
+      return (resume) => {
+        this.adPaused = false;
+        if (resume) resumeAll();
+      };
+    },
     unlock() { this.unlocked = true; resumeAll(); },
     music(name, fade = 0.8) {
       if (this.name === name) return;
@@ -170,6 +180,7 @@
     fadeTo() { /* 淡入淡出改用 WebAudio 自带的参数渐变，这里留空保持接口一致 */ },
     update() { /* 同上，不需要每帧推进 */ },
     sfx(name, vol = 1, rate = 1) {
+      if (this.adPaused) return;
       const path = G.D.audio && G.D.audio.sfx[name];
       if (!path) return;
       const e = bufs[path];
