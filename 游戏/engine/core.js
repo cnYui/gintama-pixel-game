@@ -134,6 +134,25 @@
     sfxVol: 0.75,
     fades: [],
     pools: {},
+    // 同时暂停正在淡出的音乐和所有音效；只恢复暂停前仍在播放的实例。
+    pauseForAd() {
+      this.adPaused = true;
+      const elements = [], playing = [];
+      const add = (el) => { if (el && elements.indexOf(el) < 0) elements.push(el); };
+      add(this.el);
+      this.fades.forEach((f) => add(f.el));
+      Object.keys(this.pools).forEach((key) => this.pools[key].forEach(add));
+      const hold = (e) => e.target.pause();
+      elements.forEach((el) => {
+        if (!el.paused && !el.ended) playing.push(el);
+        el.addEventListener('play', hold); el.pause();
+      });
+      return (resume) => {
+        this.adPaused = false;
+        elements.forEach((el) => el.removeEventListener('play', hold));
+        if (resume) playing.forEach((el) => el.play().catch(() => {}));
+      };
+    },
     unlock() { this.unlocked = true; },
     music(name, fade = 0.8) {
       if (this.name === name) return;
@@ -169,6 +188,7 @@
       });
     },
     sfx(name, vol = 1, rate = 1) {
+      if (this.adPaused) return;
       const src = G.D.audio && G.D.audio.sfx[name];
       if (!src) return;
       const pool = this.pools[name] || (this.pools[name] = []);
@@ -208,12 +228,20 @@
   let acc = 0;
   let last = performance.now();
   function update(dt) {
+    if (G.revivePending && G.revivePending.runId !== G.runId) G.revivePending = null;
+    if (G.adWaiting) {
+      if (G.adWaiting.runId !== G.runId) G.adWaiting.finish(false);
+      else { G.input.down = {}; G.input.endStep(); return; }
+    }
+    // 确认菜单会先清掉 menu，Promise 到本帧结束才继续；这段空隙也不能推进旧世界。
+    if (G.revivePending && !G.ui.menu) { G.input.endStep(); return; }
     G.realTime += dt;
     G.audio.update(dt);
     if (G.ui && G.ui.updateGlobal) G.ui.updateGlobal(dt);
     if (G.impactT > 0) G.impactT -= dt;
     if (G.hitStop > 0) { G.hitStop -= dt; G.input.endStep(); return; }
     if (G.scene && G.scene.update) G.scene.update(dt);
+    if (G.revivePending) { G.input.endStep(); return; }
     if (!(G.scene && G.scene.frozen)) {
       G.time += dt;
       if (G.shakeT > 0) { G.shakeT -= dt; if (G.shakeT <= 0) G.shakeMag = 0; }

@@ -122,6 +122,7 @@
     const p = S.player, st = G.world.stage;
     S.hint('木刀比试（练习战，输了也没关系）', 4);
     await S.fight({
+      practice: true,
       arena: [8, 376],
       music: null,
       waves: [[{ actor: tk.id, cid: 'takasugi_kid', name: '小高杉', hp: 40, boss: true, speed: 62, range: 24, minHp: 1, moves: ['E_SLASH'] }]],
