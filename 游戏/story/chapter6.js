@@ -334,7 +334,7 @@
     await S.wait(0.3);
     st.moneyT = st.now;
     await S.say('gintoki', '……这台机器，是不是动过手脚。', { expr: 'gloom' });
-    await S.say('hasegawa', '……所持金，零元。', { expr: 'cry' });
+    await S.say('hasegawa', '……钱包，空空如也。', { expr: 'cry' });
     st.ashT = st.now; S.sfx('wind', 0.5);
     await S.wait(0.4);
     st.ballT = st.now;
