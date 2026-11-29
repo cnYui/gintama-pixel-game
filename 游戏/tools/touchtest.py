@@ -22,7 +22,7 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-GAME = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME = os.environ.get("PLAYTEST_GAME_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = ("Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/126.0.0.0 Mobile Safari/537.36")
 
@@ -121,7 +121,7 @@ def main():
                 down: Object.keys(G.input.down).filter(k => G.input.down[k]) })""")
 
         print(f"== 手机横屏 {W}×{H}，dpr 3")
-        page.goto(url)
+        page.goto(url, wait_until="domcontentloaded", timeout=120000)
         page.wait_for_function("window.G && G.scene && G.scene.name === 'title'", timeout=60000)
         time.sleep(0.5)
 
@@ -141,7 +141,13 @@ def main():
 
         # ---------------------------------------------------------------- 点菜单选项
         # 选择章节 → 再点“返回”
-        fing.tap(*game_to_css(192, 152 + 18))
+        def tap_title(index):
+            x = ev(f"() => {{ const r = G.scene.mainLayout()[{index}]; return r.x + r.w / 2; }}")
+            fing.tap(*game_to_css(x, 192)); time.sleep(0.2)
+            check("标题首次触摸只选中", ev("() => G.scene.mode") == "main" and ev("() => G.scene.idx") == index)
+            fing.tap(*game_to_css(x, 192))
+
+        tap_title(1)
         time.sleep(0.4)
         check("一碰屏幕按键又亮起来", not has("body", "tc-idle"))
         check("点“选择章节”进了章节列表", ev("() => G.scene.mode") == "chapters")
@@ -165,7 +171,7 @@ def main():
         # 从头来：回标题，点“从序章开始”
         ev("() => G.goTitle()")
         time.sleep(0.5)
-        fing.tap(*game_to_css(192, 152))
+        tap_title(0)
         t0 = time.time()
         while time.time() - t0 < 5 and ev("() => G.scene.name") == "title":
             time.sleep(0.1)
@@ -388,11 +394,21 @@ def main():
         # ---------------------------------------------------------------- 竖屏：请横过来
         page.set_viewport_size({"width": H, "height": W})
         time.sleep(0.6)
-        check("竖屏：出现“请横过来”提示、游戏停住", has("body", "tc-portrait") and ev("() => !!G.suspended"))
+        rotated_build = ev("() => typeof G.layoutFrame === 'function'")
+        if rotated_build:
+            # Web 成品已有整页旋转适配；不能把源码版的暂停预期套在成品上。
+            check("成品竖屏：画布转 90 度且继续运行", has("body", "rot") and ev("() => G.rot && !G.suspended"))
+            check("成品竖屏：点击中心仍映射到游戏中心", ev("""() => {
+                const r = G.screen.getBoundingClientRect(), p = G.toGame({clientX:r.left+r.width/2,clientY:r.top+r.height/2});
+                return Math.abs(p.x-192)<.01 && Math.abs(p.y-108)<.01;
+            }"""))
+        else:
+            check("竖屏：出现“请横过来”提示、游戏停住", has("body", "tc-portrait") and ev("() => !!G.suspended"))
         shot("10_portrait")
         t1 = ev("() => G.time")
         time.sleep(0.5)
-        check("竖屏时游戏时间不走", abs(ev("() => G.time") - t1) < 0.01)
+        check("成品竖屏时游戏时间继续" if rotated_build else "竖屏时游戏时间不走",
+              ev("() => G.time") - t1 > 0.1 if rotated_build else abs(ev("() => G.time") - t1) < 0.01)
         page.set_viewport_size({"width": W, "height": H})
         time.sleep(0.6)
         check("转回横屏：提示消失、游戏继续", (not has("body", "tc-portrait")) and not ev("() => !!G.suspended"))
@@ -412,7 +428,7 @@ def main():
         p2.on("pageerror", lambda e: errors.append("ios pageerror: " + str(e)))
         p2.on("console", lambda m: errors.append("ios console." + m.type + ": " + m.text) if m.type == "error" else None)
         f2 = Fingers(ctx2, p2)
-        p2.goto(url)
+        p2.goto(url, wait_until="domcontentloaded", timeout=120000)
         p2.wait_for_function("window.G && G.scene && G.scene.name === 'title'", timeout=60000)
         time.sleep(0.5)
         check("识别成 iOS", p2.evaluate("() => G.touch.ios"))

@@ -30,7 +30,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import playtest  # noqa: E402  复用自动打序章的路线
 
-GAME = os.path.dirname(HERE)
+GAME = playtest.GAME
 OUT = playtest.OUT
 KEY = "gintama_save_v1"
 QUICK = "--quick" in sys.argv
@@ -56,7 +56,8 @@ def set_save(page, cleared):
 
 
 def boot(page, url):
-    page.goto(url)
+    # 大量独立素材由 boot 显式等待；避免把浏览器默认的 load 超时当成存档失败。
+    page.goto(url, wait_until="domcontentloaded", timeout=120000)
     page.wait_for_function("() => window.G && G.scene && G.scene.name === 'title' && G.f12", timeout=60000)
     time.sleep(0.5)
 
@@ -77,6 +78,14 @@ def tap_game(page, gx, gy):
     r = page.evaluate("() => { const b = G.screen.getBoundingClientRect(); return [b.left, b.top, b.width, b.height]; }")
     page.mouse.click(r[0] + gx / 384 * r[2], r[1] + gy / 216 * r[3])
     time.sleep(0.25)
+
+
+def tap_main(page, index):
+    """按当前横排几何点击两次，不依赖菜单项数量或存档长标签。"""
+    x = page.evaluate("i => { const r = G.scene.mainLayout()[i]; return r.x + r.w / 2; }", index)
+    tap_game(page, x, 192)
+    check("主菜单第一次点击只选中", page.evaluate("i => G.scene.mode === 'main' && G.scene.idx === i", index))
+    tap_game(page, x, 192)
 
 
 def main():
@@ -101,9 +110,8 @@ def main():
         check("1 没存档时 localStorage 里没有存档", raw_save(page) is None, raw_save(page))
         check("1 存档可用", page.evaluate("() => G.save.persistent") is True)
         shot(page, "01_title_nosave")
-        # 3 项排版的点击：点“选择章节”（第 2 行，y≈146+18+5）
-        tap_game(page, 192, 146 + 18 + 5)
-        check("1 点第 2 行 = 选择章节", page.evaluate("() => G.scene.mode") == "chapters", page.evaluate("() => G.scene.mode"))
+        tap_main(page, 1)
+        check("1 点第 2 项 = 选择章节", page.evaluate("() => G.scene.mode") == "chapters", page.evaluate("() => G.scene.mode"))
         key(page, "Escape")
 
         # ---------------------------------------------------------- 2. 打通序章 → 自动存档
@@ -125,13 +133,11 @@ def main():
         check("2 有存档时多出 1 项（共 4 项）", len(title_items(page)) == 4)
         check("2 默认选中“继续游戏”", page.evaluate("() => G.scene.idx") == 0)
         shot(page, "02_title_continue")
-        # 4 项排版的点击：第 4 行 = 操作说明（y0=140, gap=15 → 140+45+5）
-        tap_game(page, 192, 140 + 45 + 5)
-        check("4 点第 4 行 = 操作说明", page.evaluate("() => G.scene.mode") == "help", page.evaluate("() => G.scene.mode"))
+        tap_main(page, 3)
+        check("4 点第 4 项 = 操作说明", page.evaluate("() => G.scene.mode") == "help", page.evaluate("() => G.scene.mode"))
         key(page, "Enter")
         check("4 帮助页按键返回", page.evaluate("() => G.scene.mode") == "main")
-        # 点“继续游戏”（第 1 行）→ 直接进第一章
-        tap_game(page, 192, 140 + 5)
+        tap_main(page, 0)
         page.wait_for_function("() => G.scene.name === 'world'", timeout=15000)
         time.sleep(0.5)
         check("2 点“继续游戏”进的是第一章而不是序章", page.evaluate("() => G.lastChapter") == 1, page.evaluate("() => G.lastChapter"))
@@ -210,8 +216,8 @@ def main():
         boot(page, url + "?touch=1")
         set_save(page, [0, 1]); boot(page, url + "?touch=1")
         check("4 触屏：标题 4 项", len(title_items(page)) == 4)
-        tap_game(page, 192, 140 + 15 * 2 + 5)                                    # 第 3 行 = 选择章节
-        check("4 触屏：点第 3 行 = 选择章节", page.evaluate("() => G.scene.mode") == "chapters", page.evaluate("() => G.scene.mode"))
+        tap_main(page, 2)
+        check("4 触屏：点第 3 项 = 选择章节", page.evaluate("() => G.scene.mode") == "chapters", page.evaluate("() => G.scene.mode"))
         shot(page, "07_touch_chapters")
         ctx.close()
 

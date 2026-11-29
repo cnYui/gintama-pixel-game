@@ -135,13 +135,63 @@
   // ---------------------------------------------------------------- 标题
   // 章节标签：“第五章　桂与伊丽莎白” → “第五章”
   const chapterTag = (i) => G.CHAPTERS[i].title.split('　')[0];
+  // 独立于 data.js：打包器可直接发现这些路径，人物重画也不影响标题素材。
+  const TITLE_A = {
+    logo_main: 'assets/ui/title_a/logo_main.png',
+    logo_sub: 'assets/ui/title_a/logo_sub.png',
+    logo_en: 'assets/ui/title_a/logo_en.png',
+    emblem: 'assets/ui/title_a/emblem.png',
+    env: 'assets/ui/title_a/env.png',
+  };
+  const titlePalette = ['0a0c1e', '10162e', '182142', '222e58', '2e3e70', '40548c'].map(hex => {
+    const n = parseInt(hex, 16);
+    return (0xff000000 | (n & 255) << 16 | (n & 0xff00) | n >>> 16) >>> 0;
+  });
+  let titleRays;
+  function drawTitleRays(g, t) {
+    if (!titleRays) {
+      const canvas = document.createElement('canvas'); canvas.width = G.W; canvas.height = G.H;
+      const ctx = canvas.getContext('2d'), pixels = ctx.createImageData(G.W, G.H);
+      const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+      titleRays = { canvas, ctx, pixels, colors: new Uint32Array(pixels.data.buffer), angles: [], base: [], light: [] };
+      // 距离、光晕、抖动不随帧变化；只重算光带，保留原型逐像素的配色。
+      for (let y = 0; y < G.H; y++) for (let x = 0; x < G.W; x++) {
+        const i = y * G.W + x, r = Math.hypot(x - 192, y - 84);
+        titleRays.angles[i] = Math.atan2(y - 84, x - 192);
+        titleRays.base[i] = .9 + y / G.H * .9 + 2.4 * Math.exp(-r / 45) + bayer[(y & 3) * 4 + (x & 3)] / 16 - .5;
+        titleRays.light[i] = 1.6 * Math.max(0, 1 - r / 250);
+      }
+    }
+    const b = titleRays;
+    for (let i = 0; i < b.colors.length; i++) {
+      const band = G.mod(Math.floor((b.angles[i] + t * .12) / (Math.PI / 10)), 2);
+      b.colors[i] = titlePalette[G.clamp(Math.floor(b.base[i] + (band === 0 ? b.light[i] : 0)), 0, 5)];
+    }
+    b.ctx.putImageData(b.pixels, 0, 0); g.drawImage(b.canvas, 0, 0);
+  }
+  function titleImage(g, name, x, y, scale = 1, alpha = 1, centered = false) {
+    const im = G.image(TITLE_A[name]);
+    if (!G.ready(im)) return false;
+    g.save(); g.imageSmoothingEnabled = false; g.globalAlpha *= alpha;
+    g.drawImage(im, Math.round(x - (centered ? im.width * scale / 2 : 0)), Math.round(y), im.width * scale, im.height * scale);
+    g.restore(); return true;
+  }
+  function titleActor(g, id, animation, x, y, t, flip = false) {
+    const c = G.D.chars[id];
+    if (!c) return;
+    const a = c.animations[animation] || c.animations.idle, im = G.image(c.image);
+    if (!a || !G.ready(im)) return;
+    const [cw, ch] = c.cell, [px, py] = c.pivot, f = Math.floor(t * 6) % a.frames;
+    g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); if (flip) g.scale(-1, 1);
+    g.drawImage(im, f * cw, a.row * ch, cw, ch, -px * 2, -py * 2, cw * 2, ch * 2); g.restore();
+  }
   const titleScene = {
     name: 'title',
     idx: 0, t: 0, mode: 'main', petals: [],
     // 存档快照：进标题 / 清除存档时读一次，不要每帧去读 localStorage
     cleared: [], hasSave: false, nextCh: 0, allDone: false, items: [],
     enter() {
-      this.t = 0; this.mode = 'main'; this.idx = 0;
+      this.t = 0; this.mode = 'main'; this.idx = 0; this.tapSelected = -1;
       this.refresh();
       // 标题音乐：用户提供的 title_song（assets/audio/user/），没有就用原工程的 title
       G.audio.music(G.D.audio.music.title_song ? 'title_song' : 'title', 0.8);
@@ -167,8 +217,21 @@
       return this.items.map((r) => r.label);
     },
     focusMain(act) { this.idx = Math.max(0, this.items.findIndex((x) => x.act === act)); },
-    // 主菜单的排版：3 项时和原来一样，多了“继续游戏”变 4 项就收紧行距，不压到下面的版权行
-    mainGeom(n) { return n > 3 ? { y0: 140, gap: 15 } : { y0: 146, gap: 18 }; },
+    // 短名、字宽和命中范围共用布局，避免存档新增菜单项后点击错位。
+    mainLayout() {
+      const rows = this.items.map(item => {
+        const label = item.act === 'continue' ? (this.allDone ? '重温' : '继续游戏') : item.label;
+        return { label, hint: label === item.label ? '' : item.label, w: G.f12.width(label) };
+      });
+      const sum = rows.reduce((n, row) => n + row.w, 0);
+      const gap = G.clamp(Math.floor((360 - sum) / Math.max(1, rows.length - 1)), 12, 26);
+      let x = Math.round((G.W - sum - gap * (rows.length - 1)) / 2);
+      return rows.map(row => {
+        // 小红书旧 WebView 只保证 ES2017，避免使用对象展开语法。
+        const item = Object.assign({}, row, { x, x0: x - Math.min(17, Math.floor(gap / 2)), x1: x + row.w + Math.min(8, Math.floor(gap / 2)), y0: 185, y1: 201 });
+        x += row.w + gap; return item;
+      });
+    },
     // 点在第几项上（画面坐标），点空了返回 -1：几何要和 draw 里画的一致
     tapRow(t) {
       const opts = this.options();
@@ -181,9 +244,7 @@
         const k = Math.floor((t.y - 112) / 17);
         return t.x >= 72 && t.x <= 312 && k >= 0 && k < opts.length ? k : -1;
       }
-      const { y0, gap } = this.mainGeom(opts.length);
-      const i = Math.floor((t.y - (y0 - 3)) / gap);
-      return t.x >= 56 && t.x <= 328 && i >= 0 && i < opts.length ? i : -1;
+      return this.mainLayout().findIndex(row => t.x >= row.x0 && t.x < row.x1 && t.y >= row.y0 && t.y < row.y1);
     },
     update(dt) {
       this.t += dt;
@@ -194,17 +255,23 @@
         return;
       }
       const opts = this.options();
-      if (I.tap) {        // 触屏 / 鼠标：点中某一项 = 选中并确认；点在空处不算
+      if (I.tap) {
         const row = this.tapRow(I.tap);
-        if (row >= 0) this.idx = row; else I.consume('ok');
+        // 主菜单首次点按只选中（包括默认项），第二次同项才确认；空白解除确认。
+        if (this.mode === 'main') {
+          if (row < 0 || this.tapSelected !== row) I.consumeOk();
+          this.tapSelected = row;
+        } else if (row < 0) I.consumeOk();
+        if (row >= 0) this.idx = row;
       }
-      if (I.hit('up')) { this.idx = (this.idx + opts.length - 1) % opts.length; G.audio.sfx('blip', 0.5, 1.4); }
-      if (I.hit('down')) { this.idx = (this.idx + 1) % opts.length; G.audio.sfx('blip', 0.5, 1.4); }
+      if (I.hit('up') || (this.mode === 'main' && I.hit('left'))) { this.idx = (this.idx + opts.length - 1) % opts.length; this.tapSelected = -1; G.audio.sfx('blip', 0.5, 1.4); }
+      if (I.hit('down') || (this.mode === 'main' && I.hit('right'))) { this.idx = (this.idx + 1) % opts.length; this.tapSelected = -1; G.audio.sfx('blip', 0.5, 1.4); }
       if (this.mode === 'chapters' && (I.hit('pause') || I.hit('back'))) { I.consume('pause'); this.mode = 'main'; this.focusMain('chapters'); G.audio.sfx('pop', 0.5); return; }
       if (this.mode === 'wipe' && (I.hit('pause') || I.hit('back'))) { I.consume('pause'); this.mode = 'chapters'; this.idx = G.CHAPTERS.length; G.audio.sfx('pop', 0.5); return; }
       if (!I.okHit()) return;
       I.consumeOk();
       if (this.mode === 'main') {
+        this.tapSelected = -1;
         G.audio.sfx('title_hit', 0.6);
         const act = this.items[this.idx].act;
         if (act === 'continue') { G.audio.stopMusic(0.6); G.playFrom(this.nextCh); }
@@ -226,6 +293,7 @@
       G.playFrom(row.i);
     },
     draw(g) {
+      if (this.mode === 'main') { this.drawMain(g); return; }
       const bg = G.image(G.D.bg.title.image);
       g.drawImage(bg, 0, 0);
       g.fillStyle = 'rgba(10,8,24,0.30)'; g.fillRect(0, 0, G.W, G.H);
@@ -272,15 +340,42 @@
         G.f12.draw(g, touchOn() ? '点一下屏幕返回' : '按 Enter 返回', G.W / 2, 176, '#9a93a8', { align: 'center' });
         return;
       }
-      const opts = this.options();
-      const { y0, gap } = this.mainGeom(opts.length);
-      opts.forEach((m, i) => {
-        const sel = i === this.idx;
-        const y = y0 + i * gap;
-        if (sel) { const w = G.f12.width(m) + 36; g.fillStyle = 'rgba(14,16,28,0.72)'; g.fillRect(Math.round(G.W / 2 - w / 2), y - 3, w, 17); }
-        G.f12.draw(g, (sel ? '► ' : '') + m + (sel ? ' ◄' : ''), G.W / 2, y, sel ? '#ffe14a' : '#e8e2f0', { align: 'center', outline: '#14101c' });
+    },
+    drawMain(g) {
+      drawTitleRays(g, this.t);
+      titleImage(g, 'env', 0, 0, 1, .4);
+      for (const p of this.petals) { g.fillStyle = (p.s | 0) % 2 ? '#ffc4d8' : '#ff9ec0'; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
+      titleActor(g, 'kagura', 'idle', 150, 182, this.t);
+      titleActor(g, 'shinpachi', 'idle', 236, 182, this.t, true);
+      titleActor(g, 'gintoki', 'arms_crossed', 194, 184, this.t);
+      if (['logo_main', 'logo_sub', 'logo_en'].every(name => G.ready(G.image(TITLE_A[name])))) {
+        titleImage(g, 'logo_sub', 192, 6, 1, 1, true);
+        titleImage(g, 'logo_main', 192, 22, 1, 1, true);
+        titleImage(g, 'logo_en', 192, 76, 1, 1, true);
+        const half = G.image(TITLE_A.logo_main).width / 2;
+        titleImage(g, 'emblem', 192 - half - 20 - 15, 30, 2);
+        titleImage(g, 'emblem', 192 + half + 20 - 15, 30, 2);
+      } else {
+        // 新图缺失时保留旧标题，加载失败也能操作横排菜单。
+        const logo = G.image(G.D.ui.logo), rib = G.image(G.D.ui.ribbon);
+        if (G.ready(logo)) g.drawImage(logo, Math.round((G.W - logo.width) / 2), 10);
+        else G.f16.draw(g, '银魂', 192, 22, '#fff', { align: 'center' });
+        if (G.ready(rib)) g.drawImage(rib, Math.round((G.W - rib.width) / 2), 104);
+        G.f12.draw(g, '～ 游 戏 版 ～', 192, 124, '#fff2c8', { align: 'center', outline: '#2a1420' });
+      }
+      const rows = this.mainLayout(), selected = rows[this.idx];
+      if (selected.hint) G.f12.draw(g, selected.hint, 192, 170, '#c8d2ec', { align: 'center', outline: '#0a0818' });
+      g.fillStyle = '#080a18'; g.fillRect(0, 184, G.W, 18);
+      g.fillStyle = '#a8b8e0'; g.fillRect(0, 184, G.W, 1); g.fillRect(0, 201, G.W, 1);
+      rows.forEach((row, i) => {
+        const on = i === this.idx;
+        if (on) {
+          titleImage(g, 'emblem', row.x - 17, 186);
+          g.fillStyle = '#e8eeff'; g.fillRect(row.x, 199, row.w, 1);
+        }
+        G.f12.draw(g, row.label, row.x, 187, on ? '#ffffff' : '#9aa8cc', { outline: '#0a0818' });
       });
-      G.f12.draw(g, '原作：空知英秋《银魂》｜同人像素致敬作品', G.W / 2, 204, 'rgba(255,255,255,0.7)', { align: 'center', outline: 'rgba(0,0,0,0.6)' });
+      G.f12.draw(g, '原作：空知英秋《银魂》｜同人像素致敬作品', 192, 203, 'rgba(200,210,236,0.75)', { align: 'center' });
     },
   };
 
@@ -296,6 +391,7 @@
     if (!G.D || !G.D.chars) { loading.textContent = '缺少 data.js：先运行 tools/build_assets.py'; return; }
     const saveReady = G.save.init();      // 读存档和载入图片同时进行（存档读取有超时，不会卡住标题）
     const srcs = [...collectImages(G.D, new Set())];
+    srcs.push(...Object.values(TITLE_A));
     if (window.SCENE_MAP_ASSETS) srcs.push(...Object.values(window.SCENE_MAP_ASSETS));
     await G.preload(srcs, (d, n) => { loading.textContent = `载入中…… ${d} / ${n}`; });
     G.initFonts();
