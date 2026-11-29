@@ -117,7 +117,8 @@ def glint_prop(img, ctx):
     hx, hy, _, _ = ctx["head"]
     f = step_frame(ctx["t"], 8, 12)
     if f < 5:
-        star_glint(img, int(hx) + 12, int(hy) + 11, 2 if f in (1, 2, 3) else 1)
+        gy = 9 if getattr(ctx["def"], "jj", None) is not None else 11
+        star_glint(img, int(hx) + (13 if gy == 9 else 12), int(hy) + gy, 2 if f in (1, 2, 3) else 1)
 
 
 def pose_glasses_push(pp, t, p, d):
@@ -148,14 +149,15 @@ def pose_glasses_push(pp, t, p, d):
         if not push:
             return
         X, Y, _, _ = ctx["head"]
-        bx, by = int(X) + 9, int(Y) + 12          # bridge of the glasses
+        low = 3 if getattr(ctx["def"], "jj", None) is not None else 0   # 新画法的头矮一截
+        bx, by = int(X) + 9 + (1 if low else 0), int(Y) + 12 - low      # bridge of the glasses
         rect(img, bx - 2, by + 2, 5, 4, INK)       # little fist under the nose
         rect(img, bx - 1, by + 3, 3, 2, SKIN)
         rect(img, bx - 1, by - 1, 3, 4, INK)       # index finger on the bridge
         rect(img, bx, by, 1, 3, SKIN)
         k = (ph - 0.2) / 0.55
         if k < 0.5:
-            star_glint(img, int(X) + 13, int(Y) + 11, 2 if k < 0.3 else 1)
+            star_glint(img, int(X) + 13, int(Y) + 11 - low, 2 if k < 0.3 else 1)
     pp["props"] = [finger]
 
 

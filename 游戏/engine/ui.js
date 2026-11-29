@@ -248,7 +248,7 @@
           const w = img.width * s, h = img.height * s;
           g.save();
           g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
-          g.drawImage(img, fx + Math.round((fw - w) / 2), fy + fh - h + (s === 2 ? 4 : 0), w, h);
+          g.drawImage(img, fx + Math.round((fw - w) / 2), fy + fh - h + (s === 2 && h > fh ? 4 : 0), w, h);   // 放得下就别裁下巴
           g.restore();
         }
         tx = b.x + 46;
@@ -394,7 +394,9 @@
       const img = n.who && G.head(n.who, n.expr || 'happy');
       if (img && G.ready(img)) {
         g.save(); g.beginPath(); g.rect(x0 + 4, y0 + 3, 40, bh - 6); g.clip();
-        g.drawImage(img, x0 + 6, y0 + bh - 4 - img.height * 2 + 6, img.width * 2, img.height * 2);
+        // 放得下就整张贴到框底；太高的才往下探、裁掉底边
+        const nw = img.width * 2, nh = img.height * 2;
+        g.drawImage(img, x0 + 4 + Math.round((40 - nw) / 2), y0 + bh - 3 - nh + (nh > bh - 6 ? 6 : 0), nw, nh);
         g.restore();
       }
       const tx = x0 + 50;

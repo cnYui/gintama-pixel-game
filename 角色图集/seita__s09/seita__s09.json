@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "seita__s09.png",
   "cell": [
-    18,
-    28
+    23,
+    29
   ],
   "pivot": [
-    9,
-    25
+    12,
+    27
   ],
   "facing": "right",
   "animations": {

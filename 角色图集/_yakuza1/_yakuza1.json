@@ -5,10 +5,10 @@
   "image": "_yakuza1.png",
   "cell": [
     49,
-    42
+    41
   ],
   "pivot": [
-    19,
+    20,
     36
   ],
   "facing": "right",
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 29.2
+      "loop_error_px": 49.5
     },
     "run_away": {
       "row": 3,
@@ -42,15 +41,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 43.4
+      "loop_error_px": 49.2
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 16.0
+      "loop_error_px": 52.8
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.1
+      "loop_error_px": 21.0
     },
     "point": {
       "row": 6,
@@ -234,6 +233,8 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
+    "sleep",
     "portrait_default"
   ],
   "variants": {},

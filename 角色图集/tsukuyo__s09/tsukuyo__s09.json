@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "tsukuyo__s09.png",
   "cell": [
-    31,
-    36
+    22,
+    32
   ],
   "pivot": [
-    15,
-    33
+    8,
+    30
   ],
   "facing": "right",
   "animations": {

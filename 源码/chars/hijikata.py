@@ -106,6 +106,8 @@ def predict(d, pp):
     sf = (tx + d.shoulder_f[0], ty + d.shoulder_f[1])
     a = math.radians(pp["arm_f"])
     hand = (sf[0] + math.sin(a) * d.arm_len, sf[1] + math.cos(a) * d.arm_len)
+    if getattr(d, "jj", None) is not None and pp["arm_f"] >= 100:
+        hand = (sf[0] + 3, sf[1])                     # 新画法里扛刀的手在胸前
     return {"tx": tx, "ty": ty, "sf": sf, "hand_f": hand, "def": d, "params": pp}
 
 
@@ -409,12 +411,13 @@ def cig_smoke(img, ctx):
     e = resolve_expr(d, pp["expr"])
     hx, hy, hw, hh = ctx["head"]
     hx, hy = int(hx), int(hy)
+    jj = getattr(d, "jj", None) is not None
     if e in EMBER:
-        ex, ey = EMBER[e]
+        ex, ey = (15, 11) if jj else EMBER[e]
         smoke_wisp(img, hx + ex, hy + ey - 1, ctx["t"])
     elif e == "shock":
         # the cigarette dangles from the lower lip
-        mx, my = hx + 12, hy + 15
+        mx, my = (hx + 11, hy + 12) if jj else (hx + 12, hy + 15)
         stamp_line(img, (mx, my), (mx + 1, my + 4), 3, INK)
         pset(img, mx, my, (226, 150, 80))
         pset(img, mx, my + 1, (246, 246, 240))
@@ -517,7 +520,7 @@ def pose_smoke(pp, t, p, d):
             pset(img, hx + 3, hy - 2, (255, 92, 44))
             smoke_wisp(img, hx + 3, hy - 3, ctx["t"], seed=2, h=7)
             X, Y, _, _ = ctx["head"]
-            mx, my = int(X) + 12, int(Y) + 14
+            mx, my = int(X) + 12, int(Y) + (11 if getattr(ctx["def"], "jj", None) is not None else 14)
             for i in range(3):
                 kk = clamp(k * 1.5 - i * 0.2)
                 if kk <= 0 or kk >= 1:

@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "catherine.png",
   "cell": [
-    43,
-    45
+    35,
+    37
   ],
   "pivot": [
-    22,
-    38
+    17,
+    33
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,23 +33,23 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 35.2
+      "loop_error_px": 30.3
     },
     "run_away": {
       "row": 3,
-      "frames": 14,
+      "frames": 23,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 86.4
+      "loop_error_px": 38.0
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.8
+      "loop_error_px": 47.8
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.2
+      "loop_error_px": 20.0
     },
     "point": {
       "row": 6,
@@ -234,6 +233,7 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
     "sly",
     "portrait_default"

@@ -4,7 +4,7 @@
   "work": "银魂",
   "image": "townsman__v1.png",
   "cell": [
-    38,
+    37,
     39
   ],
   "pivot": [
@@ -25,32 +25,31 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 28.7
+      "loop_error_px": 95.4
     },
     "run_away": {
       "row": 3,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 42.6
+      "loop_error_px": 93.6
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.9
+      "loop_error_px": 52.1
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.4
+      "loop_error_px": 20.4
     },
     "point": {
       "row": 6,

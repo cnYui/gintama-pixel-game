@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "gintoki.png",
   "cell": [
-    53,
-    50
+    51,
+    43
   ],
   "pivot": [
-    19,
-    40
+    20,
+    38
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 26.6
+      "loop_error_px": 48.1
     },
     "run_away": {
       "row": 3,
@@ -42,7 +41,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 43.4
+      "loop_error_px": 50.1
     },
     "talk": {
       "row": 4,
@@ -50,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 16.0
+      "loop_error_px": 27.2
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.4
+      "loop_error_px": 21.7
     },
     "point": {
       "row": 6,

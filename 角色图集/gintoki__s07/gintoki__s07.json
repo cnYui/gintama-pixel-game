@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "gintoki__s07.png",
   "cell": [
-    45,
-    39
+    42,
+    36
   ],
   "pivot": [
     16,
-    33
+    34
   ],
   "facing": "right",
   "animations": {

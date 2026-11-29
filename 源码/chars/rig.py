@@ -153,6 +153,9 @@ def _vec_arm(a_deg):
 
 
 def _draw_arm(img, d, s, a_deg, sleeve, back=False):
+    if getattr(d, "jj", None) is not None:
+        from chars._jojo.compose import draw_arm
+        return draw_arm(img, d, s, a_deg, sleeve, back)
     sx, sy = s
     vx, vy = _vec_arm(a_deg)
     L = d.arm_len
@@ -169,6 +172,9 @@ def _draw_arm(img, d, s, a_deg, sleeve, back=False):
 
 
 def _draw_leg(img, d, hip, foot, back=False):
+    if getattr(d, "jj", None) is not None:
+        from chars._jojo.compose import draw_leg
+        return draw_leg(img, d, hip, foot, back)
     col = shade(d.pants, 0.8) if back else d.pants
     shoe = shade(d.shoes, 0.8) if back else d.shoes
     w = d.leg_w
@@ -293,6 +299,9 @@ def draw_weapon(img, kind, hand, angle, length=16, t=0.0):
 def compose(d, img, pp, t):
     """Draw the character into the working canvas; returns a context dict with
     useful anchor points (for props / scene effects)."""
+    if getattr(d, "jj", None) is not None:
+        from chars._jojo.compose import compose as jojo_compose
+        return jojo_compose(d, img, pp, t)
     bob, lean = pp["bob"], pp["lean"]
     torso = d.torso(pp["torso"])
     tw, th = torso.size

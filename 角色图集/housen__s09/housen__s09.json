@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "housen__s09.png",
   "cell": [
-    39,
-    52
+    29,
+    43
   ],
   "pivot": [
-    22,
-    49
+    15,
+    41
   ],
   "facing": "right",
   "animations": {

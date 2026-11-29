@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "otae__s06.png",
   "cell": [
-    40,
-    70
+    34,
+    67
   ],
   "pivot": [
-    24,
-    53
+    18,
+    51
   ],
   "facing": "right",
   "animations": {

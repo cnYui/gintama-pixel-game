@@ -123,7 +123,12 @@ def soot_def():
         d = copy.copy(d0)
         d.heads_art = dict(d0.heads_art)
         d.head_pal = dict(d0.head_pal)
-        d.head_pal.update(SOOT_PAL)
+        if getattr(d0, "jj", None) is not None:
+            from chars._jojo import soot
+            d.head_pal.update(soot.PAL)
+            d.jj_anchor = dict(d0.jj_anchor)
+        else:
+            d.head_pal.update(SOOT_PAL)
         d._heads, d._torsos, d._ports = {}, {}, {}
         _DEF = d
     return _DEF
@@ -132,13 +137,21 @@ def soot_def():
 def _head_key(expr, frame):
     d = soot_def()
     heads = get_def("gintoki").heads_art
-    if expr in CUSTOM:
+    if expr in CUSTOM and getattr(d, "jj", None) is not None:
+        name = expr if expr in heads else CUSTOM[expr][0]
+        base_e, over = name, {}
+    elif expr in CUSTOM:
         base_e, over = CUSTOM[expr]
         name = expr
     else:
         base_e, over = _resolve(heads, expr or "normal"), {}
         name = base_e
     key = f"_s05soot_{name}_{frame}"
+    if key not in _SOOT_KEYS and getattr(d, "jj", None) is not None:
+        from chars._jojo import soot
+        rows, anchor = soot.head(heads[base_e].split("\n"), frame, tear_wash=(base_e == "cry"))
+        d.heads_art[key], d.jj_anchor[key] = "\n".join(rows), anchor
+        _SOOT_KEYS.add(key)
     if key not in _SOOT_KEYS:
         rows = heads[base_e].split("\n")
         for r, v in over.items():
@@ -191,6 +204,12 @@ def draw_soot_gintoki(img, x, y, pose, t, p=None, expr="shock", facing=1, head_r
         return None
     hx0, hy0, hw, hh = ctx_head
     f = 1 if facing >= 0 else -1
+    if getattr(d, "jj", None) is not None:
+        from chars._jojo import soot
+        cxh = hx0 + hw / 2.0
+        head = (x + (cxh - ax) * f, y + (hy0 + 9 - ay))
+        eyes = tuple((x + (hx0 + soot.FX + ex - ax) * f, y + (hy0 + soot.FY + 9 - ay)) for ex in (7, 13))
+        return {"head": head, "eyes": eyes, "top": (x + (cxh - ax) * f, y + (hy0 + 1 - ay))}
     # afro centre and the two eyes (base head eye columns 6 and 12, row 12)
     cxh = hx0 + hw / 2.0
     head = (x + (cxh - ax) * f, y + (hy0 + 11 - ay))
@@ -206,6 +225,12 @@ def _head_box(pose, t, p, key, kw):
     pp = default_params()
     fn(pp, t, p if p is not None else (t % 1.0), d)
     pp.update({k: v for k, v in kw.items() if k in pp})
+    if getattr(d, "jj", None) is not None:
+        from PIL import Image as _I
+        from chars.rig import compose, CW, CH
+        pp["expr"] = key
+        ctx = compose(d, _I.new("RGBA", (CW, CH), (0, 0, 0, 0)), pp, t)
+        return tuple(int(v) for v in ctx["head"])
     hip_y = OY - 1 - d.leg_len + pp["dy"]
     if pp["legs"] == "sit":
         hip_y = OY - 3 + pp["dy"]

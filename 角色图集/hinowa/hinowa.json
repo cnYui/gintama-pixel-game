@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "hinowa.png",
   "cell": [
-    54,
-    51
+    36,
+    41
   ],
   "pivot": [
-    27,
-    41
+    18,
+    33
   ],
   "facing": "right",
   "animations": {
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 19.0
+      "loop_error_px": 23.9
     },
     "run_away": {
       "row": 3,
@@ -42,7 +41,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 62.4
+      "loop_error_px": 57.2
     },
     "talk": {
       "row": 4,
@@ -50,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.5
+      "loop_error_px": 29.2
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.3
+      "loop_error_px": 19.9
     },
     "point": {
       "row": 6,
@@ -227,7 +226,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 25.7
+      "loop_error_px": 30.0
     },
     "smile": {
       "row": 32,
@@ -249,17 +248,18 @@
     "normal",
     "blink",
     "talk",
-    "smile",
-    "happy",
-    "determined",
     "angry",
     "shout",
     "shock",
+    "happy",
     "sad",
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
+    "smile",
+    "determined",
     "portrait_default"
   ],
   "variants": {},

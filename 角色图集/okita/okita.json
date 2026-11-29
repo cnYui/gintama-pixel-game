@@ -5,11 +5,11 @@
   "image": "okita.png",
   "cell": [
     68,
-    50
+    46
   ],
   "pivot": [
     28,
-    40
+    39
   ],
   "facing": "right",
   "animations": {
@@ -25,32 +25,31 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 27.8
+      "loop_error_px": 95.1
     },
     "run_away": {
       "row": 3,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 44.4
+      "loop_error_px": 97.5
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.9
+      "loop_error_px": 52.4
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 13.1
+      "loop_error_px": 19.8
     },
     "point": {
       "row": 6,
@@ -232,7 +231,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 101.2
+      "loop_error_px": 113.7
     }
   },
   "aliases": {},
@@ -248,8 +247,9 @@
     "cry",
     "hurt",
     "smug",
-    "sadist",
+    "gloom",
     "sleep",
+    "sadist",
     "none",
     "mask",
     "portrait_default"

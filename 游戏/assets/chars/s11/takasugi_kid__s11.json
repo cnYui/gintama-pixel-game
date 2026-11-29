@@ -4,12 +4,12 @@
  "name": "takasugi_kid__s11",
  "image": "takasugi_kid__s11.png",
  "cell": [
-  35,
-  33
+  33,
+  31
  ],
  "pivot": [
   13,
-  30
+  28
  ],
  "facing": "right",
  "animations": {

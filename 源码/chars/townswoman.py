@@ -188,6 +188,8 @@ class TownswomanDef(ChibiDef):
         d = cache.get(v)
         if d is None:
             d = _make_def(ChibiDef, VARIANTS[v])
+            from chars import _jojo
+            _jojo.apply(d, f"{self.id}__v{v}")
             cache[v] = d
         return d
 

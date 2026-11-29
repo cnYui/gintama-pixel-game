@@ -8,12 +8,12 @@
       "atlas": "amanto_cat/amanto_cat.png",
       "json": "amanto_cat/amanto_cat.json",
       "cell": [
-        53,
-        48
+        48,
+        41
       ],
       "pivot": [
-        20,
-        39
+        18,
+        35
       ],
       "animation_count": 33,
       "animations": [
@@ -63,6 +63,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "portrait_default"
       ]
     },
@@ -72,12 +74,12 @@
       "atlas": "amanto_pig/amanto_pig.png",
       "json": "amanto_pig/amanto_pig.json",
       "cell": [
-        53,
-        48
+        51,
+        43
       ],
       "pivot": [
         19,
-        39
+        38
       ],
       "animation_count": 33,
       "animations": [
@@ -128,6 +130,7 @@
         "hurt",
         "smug",
         "gloom",
+        "sleep",
         "portrait_default"
       ]
     },
@@ -137,12 +140,12 @@
       "atlas": "catherine/catherine.png",
       "json": "catherine/catherine.json",
       "cell": [
-        43,
-        45
+        35,
+        37
       ],
       "pivot": [
-        22,
-        38
+        17,
+        33
       ],
       "animation_count": 31,
       "animations": [
@@ -190,6 +193,7 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
         "sly",
         "portrait_default"
@@ -260,12 +264,12 @@
       "atlas": "gintoki/gintoki.png",
       "json": "gintoki/gintoki.json",
       "cell": [
-        53,
-        50
+        51,
+        43
       ],
       "pivot": [
-        19,
-        40
+        20,
+        38
       ],
       "animation_count": 34,
       "animations": [
@@ -327,12 +331,12 @@
       "atlas": "gintoki_kid/gintoki_kid.png",
       "json": "gintoki_kid/gintoki_kid.json",
       "cell": [
-        50,
-        48
+        46,
+        40
       ],
       "pivot": [
-        19,
-        35
+        17,
+        30
       ],
       "animation_count": 31,
       "animations": [
@@ -372,9 +376,7 @@
         "normal",
         "blink",
         "talk",
-        "chew",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
@@ -382,7 +384,10 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "chew",
+        "determined",
         "portrait_default"
       ]
     },
@@ -393,11 +398,11 @@
       "json": "harusame/harusame.json",
       "cell": [
         54,
-        48
+        47
       ],
       "pivot": [
         21,
-        39
+        41
       ],
       "animation_count": 33,
       "animations": [
@@ -447,6 +452,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "portrait_default"
       ]
     },
@@ -456,11 +463,11 @@
       "atlas": "hasegawa/hasegawa.png",
       "json": "hasegawa/hasegawa.json",
       "cell": [
-        38,
-        40
+        39,
+        41
       ],
       "pivot": [
-        19,
+        20,
         36
       ],
       "animation_count": 33,
@@ -512,8 +519,8 @@
         "hurt",
         "smug",
         "gloom",
-        "determined",
         "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -523,12 +530,12 @@
       "atlas": "hijikata/hijikata.png",
       "json": "hijikata/hijikata.json",
       "cell": [
-        57,
-        50
+        58,
+        45
       ],
       "pivot": [
-        21,
-        40
+        22,
+        39
       ],
       "animation_count": 34,
       "animations": [
@@ -579,11 +586,11 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
         "inhale",
         "exhale",
         "bliss",
-        "gloom",
         "afro",
         "portrait_default"
       ]
@@ -594,12 +601,12 @@
       "atlas": "hinowa/hinowa.png",
       "json": "hinowa/hinowa.json",
       "cell": [
-        54,
-        51
+        36,
+        41
       ],
       "pivot": [
-        27,
-        41
+        18,
+        33
       ],
       "animation_count": 34,
       "animations": [
@@ -642,17 +649,18 @@
         "normal",
         "blink",
         "talk",
-        "smile",
-        "happy",
-        "determined",
         "angry",
         "shout",
         "shock",
+        "happy",
         "sad",
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "smile",
+        "determined",
         "portrait_default"
       ]
     },
@@ -662,12 +670,12 @@
       "atlas": "housen/housen.png",
       "json": "housen/housen.json",
       "cell": [
-        84,
-        82
+        70,
+        66
       ],
       "pivot": [
-        35,
-        62
+        27,
+        54
       ],
       "animation_count": 32,
       "animations": [
@@ -712,13 +720,14 @@
         "shout",
         "shock",
         "happy",
-        "smug",
         "sad",
         "cry",
         "hurt",
+        "smug",
+        "gloom",
+        "sleep",
         "peace",
         "determined",
-        "sleep",
         "portrait_default"
       ]
     },
@@ -728,12 +737,12 @@
       "atlas": "ito/ito.png",
       "json": "ito/ito.json",
       "cell": [
-        55,
-        50
+        54,
+        45
       ],
       "pivot": [
-        21,
-        40
+        22,
+        39
       ],
       "animation_count": 32,
       "animations": [
@@ -782,10 +791,11 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "glint",
         "cold",
         "smile",
-        "sleep",
         "portrait_default"
       ]
     },
@@ -795,12 +805,12 @@
       "atlas": "kagura/kagura.png",
       "json": "kagura/kagura.json",
       "cell": [
-        69,
-        52
+        65,
+        47
       ],
       "pivot": [
         35,
-        39
+        40
       ],
       "animation_count": 35,
       "animations": [
@@ -852,12 +862,12 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "deadpan",
         "determined",
         "chew",
         "chew2",
-        "sleep",
-        "gloom",
         "portrait_default"
       ]
     },
@@ -867,12 +877,12 @@
       "atlas": "kamui/kamui.png",
       "json": "kamui/kamui.json",
       "cell": [
-        60,
-        60
+        50,
+        47
       ],
       "pivot": [
-        25,
-        50
+        20,
+        41
       ],
       "animation_count": 33,
       "animations": [
@@ -912,10 +922,8 @@
       ],
       "expressions": [
         "normal",
-        "smile",
         "blink",
         "talk",
-        "open_eyes",
         "angry",
         "shout",
         "shock",
@@ -924,7 +932,10 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "smile",
+        "open_eyes",
         "determined",
         "evil",
         "cool",
@@ -937,12 +948,12 @@
       "atlas": "katsura/katsura.png",
       "json": "katsura/katsura.json",
       "cell": [
-        57,
-        50
+        51,
+        45
       ],
       "pivot": [
-        23,
-        40
+        19,
+        38
       ],
       "animation_count": 33,
       "animations": [
@@ -985,7 +996,6 @@
         "blink",
         "talk",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
@@ -993,8 +1003,9 @@
         "cry",
         "hurt",
         "smug",
-        "sleep",
         "gloom",
+        "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -1004,12 +1015,12 @@
       "atlas": "katsura_kid/katsura_kid.png",
       "json": "katsura_kid/katsura_kid.json",
       "cell": [
-        45,
-        41
+        43,
+        39
       ],
       "pivot": [
         18,
-        31
+        32
       ],
       "animation_count": 31,
       "animations": [
@@ -1050,7 +1061,6 @@
         "blink",
         "talk",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
@@ -1058,7 +1068,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -1068,12 +1080,12 @@
       "atlas": "katsura_short/katsura_short.png",
       "json": "katsura_short/katsura_short.json",
       "cell": [
-        53,
-        50
+        51,
+        45
       ],
       "pivot": [
         19,
-        40
+        38
       ],
       "animation_count": 33,
       "animations": [
@@ -1116,7 +1128,6 @@
         "blink",
         "talk",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
@@ -1124,8 +1135,9 @@
         "cry",
         "hurt",
         "smug",
-        "sleep",
         "gloom",
+        "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -1135,12 +1147,12 @@
       "atlas": "kondo/kondo.png",
       "json": "kondo/kondo.json",
       "cell": [
-        57,
-        54
+        56,
+        48
       ],
       "pivot": [
-        20,
-        43
+        22,
+        41
       ],
       "animation_count": 32,
       "animations": [
@@ -1189,10 +1201,10 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
         "love",
         "peek",
-        "gloom",
         "portrait_default"
       ]
     },
@@ -1202,12 +1214,12 @@
       "atlas": "naraku/naraku.png",
       "json": "naraku/naraku.json",
       "cell": [
-        52,
-        48
+        51,
+        43
       ],
       "pivot": [
-        19,
-        39
+        20,
+        38
       ],
       "animation_count": 34,
       "animations": [
@@ -1258,6 +1270,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "determined",
         "portrait_default"
       ]
@@ -1269,11 +1283,11 @@
       "json": "oboro/oboro.json",
       "cell": [
         69,
-        50
+        45
       ],
       "pivot": [
         20,
-        40
+        39
       ],
       "animation_count": 32,
       "animations": [
@@ -1322,6 +1336,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "cold_smile",
         "determined",
         "cool",
@@ -1335,10 +1351,10 @@
       "json": "okada_nizo/okada_nizo.json",
       "cell": [
         55,
-        52
+        48
       ],
       "pivot": [
-        19,
+        21,
         41
       ],
       "animation_count": 32,
@@ -1380,18 +1396,19 @@
         "normal",
         "blink",
         "talk",
-        "evil",
-        "smug",
-        "happy",
         "angry",
-        "determined",
         "shout",
         "shock",
-        "open_eyes",
+        "happy",
         "sad",
         "cry",
         "hurt",
+        "smug",
+        "gloom",
         "sleep",
+        "evil",
+        "determined",
+        "open_eyes",
         "portrait_default"
       ]
     },
@@ -1402,11 +1419,11 @@
       "json": "okita/okita.json",
       "cell": [
         68,
-        50
+        46
       ],
       "pivot": [
         28,
-        40
+        39
       ],
       "animation_count": 33,
       "animations": [
@@ -1456,8 +1473,9 @@
         "cry",
         "hurt",
         "smug",
-        "sadist",
+        "gloom",
         "sleep",
+        "sadist",
         "none",
         "mask",
         "portrait_default"
@@ -1469,12 +1487,12 @@
       "atlas": "otae/otae.png",
       "json": "otae/otae.json",
       "cell": [
-        64,
-        63
+        57,
+        55
       ],
       "pivot": [
-        22,
-        46
+        20,
+        42
       ],
       "animation_count": 33,
       "animations": [
@@ -1516,7 +1534,6 @@
         "normal",
         "blink",
         "talk",
-        "open",
         "angry",
         "shout",
         "shock",
@@ -1525,10 +1542,11 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
+        "open",
         "dark_smile",
         "determined",
-        "sleep",
-        "gloom",
         "portrait_default"
       ]
     },
@@ -1538,12 +1556,12 @@
       "atlas": "otose/otose.png",
       "json": "otose/otose.json",
       "cell": [
-        42,
+        40,
         40
       ],
       "pivot": [
-        19,
-        34
+        17,
+        36
       ],
       "animation_count": 32,
       "animations": [
@@ -1592,10 +1610,10 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "exhale",
         "determined",
-        "sleep",
-        "gloom",
         "portrait_default"
       ]
     },
@@ -1605,12 +1623,12 @@
       "atlas": "otsu/otsu.png",
       "json": "otsu/otsu.json",
       "cell": [
-        46,
-        46
+        41,
+        40
       ],
       "pivot": [
-        20,
-        41
+        17,
+        37
       ],
       "animation_count": 32,
       "animations": [
@@ -1659,6 +1677,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "wink",
         "sing",
         "sing2",
@@ -1709,12 +1729,12 @@
       "atlas": "sakamoto/sakamoto.png",
       "json": "sakamoto/sakamoto.json",
       "cell": [
-        53,
-        55
+        54,
+        52
       ],
       "pivot": [
-        19,
-        45
+        21,
+        46
       ],
       "animation_count": 33,
       "animations": [
@@ -1757,15 +1777,17 @@
         "blink",
         "talk",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
-        "laugh",
         "sad",
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
+        "determined",
+        "laugh",
         "portrait_default"
       ]
     },
@@ -1775,12 +1797,12 @@
       "atlas": "seita/seita.png",
       "json": "seita/seita.json",
       "cell": [
-        36,
-        40
+        34,
+        36
       ],
       "pivot": [
-        18,
-        31
+        17,
+        30
       ],
       "animation_count": 33,
       "animations": [
@@ -1822,7 +1844,6 @@
         "normal",
         "blink",
         "talk",
-        "determined",
         "angry",
         "shout",
         "shock",
@@ -1831,7 +1852,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -1841,8 +1864,8 @@
       "atlas": "shigeshige/shigeshige.png",
       "json": "shigeshige/shigeshige.json",
       "cell": [
-        54,
-        50
+        53,
+        45
       ],
       "pivot": [
         19,
@@ -1887,7 +1910,6 @@
         "blink",
         "talk",
         "angry",
-        "serious",
         "shout",
         "shock",
         "happy",
@@ -1895,6 +1917,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
+        "serious",
         "haircut",
         "haircut_shock",
         "determined",
@@ -1908,11 +1933,11 @@
       "atlas": "shinpachi/shinpachi.png",
       "json": "shinpachi/shinpachi.json",
       "cell": [
-        50,
-        44
+        46,
+        40
       ],
       "pivot": [
-        19,
+        18,
         35
       ],
       "animation_count": 34,
@@ -1964,10 +1989,10 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "glint",
         "determined",
-        "sleep",
-        "gloom",
         "portrait_default"
       ]
     },
@@ -1977,12 +2002,12 @@
       "atlas": "shiroyasha/shiroyasha.png",
       "json": "shiroyasha/shiroyasha.json",
       "cell": [
-        57,
-        51
+        52,
+        45
       ],
       "pivot": [
-        23,
-        40
+        20,
+        39
       ],
       "animation_count": 32,
       "animations": [
@@ -2021,7 +2046,6 @@
       ],
       "expressions": [
         "normal",
-        "determined",
         "blink",
         "talk",
         "angry",
@@ -2032,7 +2056,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -2042,12 +2068,12 @@
       "atlas": "shouyou/shouyou.png",
       "json": "shouyou/shouyou.json",
       "cell": [
-        53,
-        50
+        52,
+        45
       ],
       "pivot": [
-        19,
-        40
+        20,
+        39
       ],
       "animation_count": 33,
       "animations": [
@@ -2089,17 +2115,18 @@
         "normal",
         "blink",
         "talk",
-        "smile",
-        "happy",
-        "determined",
         "angry",
         "shout",
         "shock",
+        "happy",
         "sad",
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "smile",
+        "determined",
         "portrait_default"
       ]
     },
@@ -2109,12 +2136,12 @@
       "atlas": "takasugi/takasugi.png",
       "json": "takasugi/takasugi.json",
       "cell": [
-        56,
-        50
+        53,
+        45
       ],
       "pivot": [
         22,
-        40
+        38
       ],
       "animation_count": 33,
       "animations": [
@@ -2157,7 +2184,6 @@
         "blink",
         "talk",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
@@ -2165,7 +2191,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -2175,12 +2203,12 @@
       "atlas": "takasugi_kid/takasugi_kid.png",
       "json": "takasugi_kid/takasugi_kid.json",
       "cell": [
-        45,
-        41
+        42,
+        37
       ],
       "pivot": [
-        18,
-        31
+        17,
+        30
       ],
       "animation_count": 31,
       "animations": [
@@ -2221,7 +2249,6 @@
         "blink",
         "talk",
         "angry",
-        "determined",
         "shout",
         "shock",
         "happy",
@@ -2229,7 +2256,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "determined",
         "portrait_default"
       ]
     },
@@ -2239,12 +2268,12 @@
       "atlas": "tama/tama.png",
       "json": "tama/tama.json",
       "cell": [
-        55,
-        55
+        49,
+        48
       ],
       "pivot": [
-        19,
-        39
+        17,
+        34
       ],
       "animation_count": 33,
       "animations": [
@@ -2294,8 +2323,9 @@
         "cry",
         "hurt",
         "smug",
-        "scan",
+        "gloom",
         "sleep",
+        "scan",
         "portrait_default"
       ]
     },
@@ -2305,12 +2335,12 @@
       "atlas": "toshi/toshi.png",
       "json": "toshi/toshi.json",
       "cell": [
-        55,
-        50
+        54,
+        45
       ],
       "pivot": [
-        21,
-        40
+        22,
+        39
       ],
       "animation_count": 33,
       "animations": [
@@ -2360,9 +2390,9 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
         "otaku",
-        "gloom",
         "down",
         "portrait_default"
       ]
@@ -2373,7 +2403,7 @@
       "atlas": "townsman/townsman.png",
       "json": "townsman/townsman.json",
       "cell": [
-        38,
+        37,
         39
       ],
       "pivot": [
@@ -2428,6 +2458,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "portrait_default"
       ]
     },
@@ -2437,12 +2469,12 @@
       "atlas": "townswoman/townswoman.png",
       "json": "townswoman/townswoman.json",
       "cell": [
-        41,
-        43
+        35,
+        38
       ],
       "pivot": [
-        21,
-        37
+        17,
+        33
       ],
       "animation_count": 34,
       "animations": [
@@ -2493,6 +2525,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "portrait_default"
       ]
     },
@@ -2502,12 +2536,12 @@
       "atlas": "tsukuyo/tsukuyo.png",
       "json": "tsukuyo/tsukuyo.json",
       "cell": [
-        75,
-        54
+        67,
+        46
       ],
       "pivot": [
-        26,
-        44
+        18,
+        43
       ],
       "animation_count": 33,
       "animations": [
@@ -2549,18 +2583,19 @@
         "normal",
         "blink",
         "talk",
-        "determined",
         "angry",
         "shout",
         "shock",
         "happy",
-        "blush",
-        "drunk",
         "sad",
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
+        "determined",
+        "blush",
+        "drunk",
         "portrait_default"
       ]
     },
@@ -2570,12 +2605,12 @@
       "atlas": "umibozu/umibozu.png",
       "json": "umibozu/umibozu.json",
       "cell": [
-        61,
-        67
+        57,
+        56
       ],
       "pivot": [
         22,
-        53
+        49
       ],
       "animation_count": 33,
       "animations": [
@@ -2625,6 +2660,8 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
+        "sleep",
         "goggles",
         "determined",
         "serious",
@@ -2637,12 +2674,12 @@
       "atlas": "utsuro/utsuro.png",
       "json": "utsuro/utsuro.json",
       "cell": [
-        56,
-        54
+        54,
+        52
       ],
       "pivot": [
         22,
-        44
+        46
       ],
       "animation_count": 32,
       "animations": [
@@ -2686,12 +2723,14 @@
         "angry",
         "shout",
         "shock",
-        "smile",
         "happy",
-        "smug",
         "sad",
         "cry",
         "hurt",
+        "smug",
+        "gloom",
+        "sleep",
+        "smile",
         "glow",
         "determined",
         "evil",
@@ -2704,12 +2743,12 @@
       "atlas": "yamazaki/yamazaki.png",
       "json": "yamazaki/yamazaki.json",
       "cell": [
-        67,
-        50
+        68,
+        46
       ],
       "pivot": [
-        21,
-        40
+        22,
+        39
       ],
       "animation_count": 33,
       "animations": [
@@ -2759,10 +2798,10 @@
         "cry",
         "hurt",
         "smug",
+        "gloom",
         "sleep",
         "dead",
         "focus",
-        "gloom",
         "chew",
         "portrait_default"
       ]
@@ -2773,7 +2812,7 @@
       "atlas": "townsman__v1/townsman__v1.png",
       "json": "townsman__v1/townsman__v1.json",
       "cell": [
-        38,
+        37,
         39
       ],
       "pivot": [
@@ -2824,12 +2863,12 @@
       "atlas": "townsman__v2/townsman__v2.png",
       "json": "townsman__v2/townsman__v2.json",
       "cell": [
-        38,
-        39
+        35,
+        36
       ],
       "pivot": [
-        19,
-        35
+        17,
+        33
       ],
       "animation_count": 33,
       "animations": [
@@ -2875,7 +2914,7 @@
       "atlas": "townsman__v3/townsman__v3.png",
       "json": "townsman__v3/townsman__v3.json",
       "cell": [
-        38,
+        37,
         39
       ],
       "pivot": [
@@ -2926,12 +2965,12 @@
       "atlas": "townswoman__v1/townswoman__v1.png",
       "json": "townswoman__v1/townswoman__v1.json",
       "cell": [
-        41,
-        43
+        35,
+        38
       ],
       "pivot": [
-        21,
-        37
+        17,
+        33
       ],
       "animation_count": 34,
       "animations": [
@@ -2978,12 +3017,12 @@
       "atlas": "townswoman__v2/townswoman__v2.png",
       "json": "townswoman__v2/townswoman__v2.json",
       "cell": [
-        41,
-        43
+        35,
+        38
       ],
       "pivot": [
-        21,
-        37
+        17,
+        33
       ],
       "animation_count": 34,
       "animations": [
@@ -3030,12 +3069,12 @@
       "atlas": "townswoman__v3/townswoman__v3.png",
       "json": "townswoman__v3/townswoman__v3.json",
       "cell": [
-        41,
-        43
+        34,
+        37
       ],
       "pivot": [
-        21,
-        37
+        17,
+        32
       ],
       "animation_count": 34,
       "animations": [
@@ -3082,11 +3121,11 @@
       "atlas": "shinpachi__apron/shinpachi__apron.png",
       "json": "shinpachi__apron/shinpachi__apron.json",
       "cell": [
-        50,
-        44
+        46,
+        40
       ],
       "pivot": [
-        19,
+        18,
         35
       ],
       "animation_count": 34,

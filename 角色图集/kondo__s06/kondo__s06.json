@@ -4,11 +4,11 @@
   "work": "银魂",
   "image": "kondo__s06.png",
   "cell": [
-    36,
-    40
+    30,
+    39
   ],
   "pivot": [
-    17,
+    11,
     37
   ],
   "facing": "right",

@@ -4,11 +4,11 @@
   "work": "银魂",
   "image": "grunt__s08.png",
   "cell": [
-    26,
-    31
+    22,
+    30
   ],
   "pivot": [
-    15,
+    11,
     28
   ],
   "facing": "right",

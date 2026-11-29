@@ -5,10 +5,10 @@
   "image": "okada_nizo.png",
   "cell": [
     55,
-    52
+    48
   ],
   "pivot": [
-    19,
+    21,
     41
   ],
   "facing": "right",
@@ -25,8 +25,7 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
@@ -34,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 27.0
+      "loop_error_px": 47.0
     },
     "run_away": {
       "row": 3,
@@ -42,15 +41,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 42.7
+      "loop_error_px": 52.9
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.6
+      "loop_error_px": 68.0
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 13.4
+      "loop_error_px": 21.8
     },
     "point": {
       "row": 6,
@@ -203,10 +202,9 @@
     },
     "wave": {
       "row": 28,
-      "frames": 4,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "punch": {
       "row": 29,
@@ -226,7 +224,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 111.2
+      "loop_error_px": 121.3
     }
   },
   "aliases": {},
@@ -234,18 +232,19 @@
     "normal",
     "blink",
     "talk",
-    "evil",
-    "smug",
-    "happy",
     "angry",
-    "determined",
     "shout",
     "shock",
-    "open_eyes",
+    "happy",
     "sad",
     "cry",
     "hurt",
+    "smug",
+    "gloom",
     "sleep",
+    "evil",
+    "determined",
+    "open_eyes",
     "portrait_default"
   ],
   "variants": {},

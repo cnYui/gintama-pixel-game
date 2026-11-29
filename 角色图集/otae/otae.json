@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "otae.png",
   "cell": [
-    64,
-    63
+    57,
+    55
   ],
   "pivot": [
-    22,
-    46
+    20,
+    42
   ],
   "facing": "right",
   "animations": {
@@ -33,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 28.3
+      "loop_error_px": 32.0
     },
     "run_away": {
       "row": 3,
@@ -41,15 +41,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 37.4
+      "loop_error_px": 38.6
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 12.7
+      "loop_error_px": 52.3
     },
     "shout": {
       "row": 5,
@@ -57,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 10.5
+      "loop_error_px": 20.3
     },
     "point": {
       "row": 6,
@@ -239,7 +239,6 @@
     "normal",
     "blink",
     "talk",
-    "open",
     "angry",
     "shout",
     "shock",
@@ -248,10 +247,11 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
+    "sleep",
+    "open",
     "dark_smile",
     "determined",
-    "sleep",
-    "gloom",
     "portrait_default"
   ],
   "variants": {},

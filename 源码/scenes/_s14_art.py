@@ -145,8 +145,12 @@ def hooded_gintoki(pose, t, hood=0.0, expr=None, p=None, flutter=True, facing=1,
             spr.alpha_composite(lay)
             hx, hy, hw, hh = [int(v) for v in ctx["head"]]
             d = ctx["def"]
-            head = d.head(ctx["params"]["expr"])
-            spr.alpha_composite(head, (hx, hy))
+            if getattr(d, "jj", None) is not None:
+                from chars._jojo import head_raw
+                spr.alpha_composite(head_raw(d, ctx["params"]["expr"]), (hx - 1, hy - 1))
+            else:
+                head = d.head(ctx["params"]["expr"])
+                spr.alpha_composite(head, (hx, hy))
         else:
             a = np.asarray(base).copy()
             if face is not None:
@@ -160,8 +164,9 @@ def hooded_gintoki(pose, t, hood=0.0, expr=None, p=None, flutter=True, facing=1,
             if face is not None and hood < 0.2:
                 hx, hy, hw, hh = [int(v) for v in ctx["head"]]
                 px = spr.load()
+                jj = getattr(ctx["def"], "jj", None) is not None
                 for ex in (hx + 7, hx + 13):
-                    ey = hy + 12
+                    ey = hy + (9 if jj else 12)
                     if 0 <= ex < CW and 0 <= ey < CH:
                         px[ex, ey] = (235, 60, 70, 255)
             if arm is not None and ctx["hand_f"]:

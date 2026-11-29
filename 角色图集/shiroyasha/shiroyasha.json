@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "shiroyasha.png",
   "cell": [
-    57,
-    51
+    52,
+    45
   ],
   "pivot": [
-    23,
-    40
+    20,
+    39
   ],
   "facing": "right",
   "animations": {
@@ -26,7 +26,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 67.7
+      "loop_error_px": 52.9
     },
     "run": {
       "row": 2,
@@ -34,15 +34,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 43.7
+      "loop_error_px": 30.1
     },
     "run_away": {
       "row": 3,
-      "frames": 14,
+      "frames": 23,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 144.0
+      "loop_error_px": 50.0
     },
     "talk": {
       "row": 4,
@@ -50,7 +50,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 15.3
+      "loop_error_px": 27.1
     },
     "shout": {
       "row": 5,
@@ -58,7 +58,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.0
+      "loop_error_px": 20.9
     },
     "point": {
       "row": 6,
@@ -87,10 +87,9 @@
     },
     "lie": {
       "row": 10,
-      "frames": 6,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "sleep": {
       "row": 11,
@@ -126,10 +125,9 @@
     },
     "guard": {
       "row": 16,
-      "frames": 6,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "shoulder": {
       "row": 17,
@@ -140,10 +138,9 @@
     },
     "jump": {
       "row": 18,
-      "frames": 6,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "land": {
       "row": 19,
@@ -160,24 +157,22 @@
     },
     "kneel": {
       "row": 21,
-      "frames": 6,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "cheer": {
       "row": 22,
-      "frames": 6,
+      "frames": 3,
       "fps": 12,
       "kind": "loop",
       "seamless": true
     },
     "bow": {
       "row": 23,
-      "frames": 6,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "cry": {
       "row": 24,
@@ -188,17 +183,16 @@
     },
     "eat": {
       "row": 25,
-      "frames": 12,
+      "frames": 4,
       "fps": 12,
       "kind": "loop",
       "seamless": true
     },
     "think": {
       "row": 26,
-      "frames": 6,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "arms_crossed": {
       "row": 27,
@@ -209,7 +203,7 @@
     },
     "wave": {
       "row": 28,
-      "frames": 12,
+      "frames": 4,
       "fps": 12,
       "kind": "loop",
       "seamless": true
@@ -239,7 +233,6 @@
   },
   "expressions": [
     "normal",
-    "determined",
     "blink",
     "talk",
     "angry",
@@ -250,7 +243,9 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
+    "determined",
     "portrait_default"
   ],
   "variants": {},

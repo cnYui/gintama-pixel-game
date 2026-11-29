@@ -18,6 +18,8 @@ from PIL import Image
 
 from engine.core import step_frame, clamp
 from engine.gfx import paste, flip_h, tint, set_alpha, scale_nearest, rotate_nearest
+from chars import _jojo
+from chars._jojo import compose as _jojo_compose
 
 _REGISTRY = {}
 _LOADED = False
@@ -25,6 +27,7 @@ _LOADED = False
 
 def register(cdef):
     _REGISTRY[cdef.id] = cdef
+    _jojo.apply(cdef)            # 换上 JoJo 画法的头、身材和配色（见 chars/_jojo）
     return cdef
 
 
@@ -60,7 +63,11 @@ def render_sprite(cid, pose="idle", t=0.0, p=None, expr=None, facing=1, flash=0.
     d = get_def(cid)
     if d is None:
         raise KeyError(f"unknown character {cid!r}; known: {list_chars()}")
-    spr, ax, ay = d.render(pose=pose, t=t, p=p, expr=expr, **kw)
+    _jojo_compose.CURRENT_POSE[0] = pose
+    try:
+        spr, ax, ay = d.render(pose=pose, t=t, p=p, expr=expr, **kw)
+    finally:
+        _jojo_compose.CURRENT_POSE[0] = "idle"
     if rot:
         spr = spr.rotate(rot, resample=Image.NEAREST, center=(ax, ay - 14))
     if facing < 0:

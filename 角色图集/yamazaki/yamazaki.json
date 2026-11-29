@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "yamazaki.png",
   "cell": [
-    67,
-    50
+    68,
+    46
   ],
   "pivot": [
-    21,
-    40
+    22,
+    39
   ],
   "facing": "right",
   "animations": {
@@ -25,32 +25,31 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 27.8
+      "loop_error_px": 94.3
     },
     "run_away": {
       "row": 3,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 44.5
+      "loop_error_px": 97.1
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.9
+      "loop_error_px": 49.2
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 13.0
+      "loop_error_px": 19.8
     },
     "point": {
       "row": 6,
@@ -226,7 +225,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 101.9
+      "loop_error_px": 107.1
     },
     "badminton": {
       "row": 32,
@@ -248,10 +247,10 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
     "sleep",
     "dead",
     "focus",
-    "gloom",
     "chew",
     "portrait_default"
   ],

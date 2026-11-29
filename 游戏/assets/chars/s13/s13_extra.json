@@ -5,7 +5,7 @@
  "image": "s13_extra.png",
  "cell": [
   71,
-  62
+  57
  ],
  "pivot": [
   18,
@@ -38,7 +38,7 @@
    "fps": 12,
    "kind": "loop",
    "seamless": "approx",
-   "loop_error_px": 22.1
+   "loop_error_px": 43.6
   },
   "utsuro_ready_glow": {
    "row": 4,
@@ -103,7 +103,7 @@
    "fps": 12,
    "kind": "loop",
    "seamless": "approx",
-   "loop_error_px": 44.4
+   "loop_error_px": 42.9
   },
   "hasegawa_box_cry": {
    "row": 14,
@@ -131,7 +131,7 @@
    "fps": 12,
    "kind": "loop",
    "seamless": "approx",
-   "loop_error_px": 23.3
+   "loop_error_px": 27.5
   },
   "takasugi_kid_attack_shout": {
    "row": 18,

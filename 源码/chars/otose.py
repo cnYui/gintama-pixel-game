@@ -189,7 +189,8 @@ def _wisp_prop(img, ctx):
     if pp["expr"] in NO_CIG or pp["rot"]:
         return
     hx, hy, hw, hh = ctx["head"]
-    ex, ey = int(hx) + EMBER[0], int(hy) + EMBER[1]
+    em = (15, 11) if getattr(ctx["def"], "jj", None) is not None else EMBER
+    ex, ey = int(hx) + em[0], int(hy) + em[1]
     f = step_frame(ctx["t"], 8)
     for i in range(5):
         k = (f + i) % 10
@@ -207,7 +208,10 @@ def _puff(img, x, y, r, col):
 def _exhale_prop(img, ctx):
     ph = ctx["params"].get("_ph", 0)
     hx, hy, hw, hh = ctx["head"]
-    mx, my = hx + FACE_OX + 12, hy + FACE_OY + 14
+    if getattr(ctx["def"], "jj", None) is not None:
+        mx, my = hx + 12, hy + 11
+    else:
+        mx, my = hx + FACE_OX + 12, hy + FACE_OY + 14
     if ph > 0.45:
         k = (ph - 0.45) / 0.55
         for i in range(3):

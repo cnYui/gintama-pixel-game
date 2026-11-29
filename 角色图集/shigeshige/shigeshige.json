@@ -4,8 +4,8 @@
   "work": "银魂",
   "image": "shigeshige.png",
   "cell": [
-    54,
-    50
+    53,
+    45
   ],
   "pivot": [
     19,
@@ -25,24 +25,23 @@
       "frames": 15,
       "fps": 12,
       "kind": "loop",
-      "seamless": "approx",
-      "loop_error_px": 0.1
+      "seamless": true
     },
     "run": {
       "row": 2,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 23.1
+      "loop_error_px": 101.5
     },
     "run_away": {
       "row": 3,
-      "frames": 23,
+      "frames": 14,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 43.2
+      "loop_error_px": 97.4
     },
     "talk": {
       "row": 4,
@@ -50,7 +49,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 16.0
+      "loop_error_px": 29.0
     },
     "shout": {
       "row": 5,
@@ -58,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 14.6
+      "loop_error_px": 20.2
     },
     "point": {
       "row": 6,
@@ -227,7 +226,6 @@
     "blink",
     "talk",
     "angry",
-    "serious",
     "shout",
     "shock",
     "happy",
@@ -235,6 +233,9 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
+    "sleep",
+    "serious",
     "haircut",
     "haircut_shock",
     "determined",

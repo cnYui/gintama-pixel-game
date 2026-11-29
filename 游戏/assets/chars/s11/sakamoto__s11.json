@@ -4,12 +4,12 @@
  "name": "sakamoto__s11",
  "image": "sakamoto__s11.png",
  "cell": [
-  26,
-  37
+  23,
+  38
  ],
  "pivot": [
-  16,
-  34
+  12,
+  36
  ],
  "facing": "right",
  "animations": {

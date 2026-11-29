@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "umibozu.png",
   "cell": [
-    61,
-    67
+    57,
+    56
   ],
   "pivot": [
     22,
-    53
+    49
   ],
   "facing": "right",
   "animations": {
@@ -33,7 +33,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 33.3
+      "loop_error_px": 49.4
     },
     "run_away": {
       "row": 3,
@@ -41,15 +41,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 53.7
+      "loop_error_px": 53.6
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 26.4
+      "loop_error_px": 63.1
     },
     "shout": {
       "row": 5,
@@ -57,7 +57,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 25.0
+      "loop_error_px": 21.8
     },
     "point": {
       "row": 6,
@@ -202,10 +202,9 @@
     },
     "wave": {
       "row": 28,
-      "frames": 4,
+      "frames": 1,
       "fps": 12,
-      "kind": "loop",
-      "seamless": true
+      "kind": "static"
     },
     "punch": {
       "row": 29,
@@ -247,6 +246,8 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
+    "sleep",
     "goggles",
     "determined",
     "serious",

@@ -4,12 +4,12 @@
   "work": "银魂",
   "image": "otose.png",
   "cell": [
-    42,
+    40,
     40
   ],
   "pivot": [
-    19,
-    34
+    17,
+    36
   ],
   "facing": "right",
   "animations": {
@@ -34,7 +34,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 25.6
+      "loop_error_px": 25.1
     },
     "run_away": {
       "row": 3,
@@ -42,15 +42,15 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 33.3
+      "loop_error_px": 32.9
     },
     "talk": {
       "row": 4,
-      "frames": 12,
+      "frames": 1,
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 20.3
+      "loop_error_px": 47.5
     },
     "shout": {
       "row": 5,
@@ -58,7 +58,7 @@
       "fps": 12,
       "kind": "loop",
       "seamless": "approx",
-      "loop_error_px": 10.2
+      "loop_error_px": 18.1
     },
     "point": {
       "row": 6,
@@ -242,10 +242,10 @@
     "cry",
     "hurt",
     "smug",
+    "gloom",
+    "sleep",
     "exhale",
     "determined",
-    "sleep",
-    "gloom",
     "portrait_default"
   ],
   "variants": {},

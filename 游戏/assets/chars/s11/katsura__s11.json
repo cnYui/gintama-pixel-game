@@ -4,11 +4,11 @@
  "name": "katsura__s11",
  "image": "katsura__s11.png",
  "cell": [
-  27,
-  31
+  23,
+  30
  ],
  "pivot": [
-  16,
+  11,
   28
  ],
  "facing": "right",
