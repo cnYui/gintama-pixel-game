@@ -192,7 +192,7 @@
     await S.say('shinpachi', '已、已经第十一碗了……！', { actor: s, expr: 'shock' });
     await S.say('gintoki', '新八，最后一碗。抢下来！不然明天早饭就没了！');
     S.letterbox(false);
-    const ok = await S.timing({ label: '抢下最后一碗饭！（看准时机按 J）', speed: 1.3, zone: [0.45, 0.57] });
+    const ok = await S.timing({ label: '抢下最后一碗饭！（看准时机按 J）', speed: 1.3, zone: [0.45, 0.57], limit: 8 });
     S.letterbox(true);
     if (ok) {
       await S.say('gintoki', '拿到了！……嗯？');
@@ -215,6 +215,7 @@
     await S.say('gintoki', '……这个月，又要吃糖了。');
     await S.say('shinpachi', '糖不是饭！', { actor: s, expr: 'shout' });
     S.unpose(k, { y: 172 });
+    S.unpose(p);              // 回万事屋这一段结束后确保玩家没被剧情姿势 hold 住
     S.letterbox(false);
     S.hint('在事务所里看看，再和神乐聊聊', 6);
     F().ate = true;

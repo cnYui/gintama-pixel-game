@@ -15,7 +15,20 @@
       const W = G.world;
       W.free = false;
       const runId = G.runId;
-      try { await fn(this); } catch (e) { console.error(e); }
+      try { await fn(this); } catch (e) {
+        console.error(e);
+        // 剧情半路抛错时至少把玩家从剧情姿势/战斗边界/未关闭的对话框里放出来，
+        // 避免出现“什么都调查不了，也出不去”的假死状态。
+        if (G.ui) {
+          G.ui.qte = null; G.ui.dlg = null; G.ui.narr = null; G.ui.choiceBox = null;
+          G.ui.notice = null; G.ui.waitKey = false;
+        }
+        if (W.player) {
+          W.player.hold = false; W.player.state = 'idle';
+          W.player.z = 0; W.player.vz = 0; W.player.air = false; W.player.atk = null;
+        }
+        if (W.stage) W.stage.lock = null;
+      }
       if (runId !== G.runId) return;
       this.busy = false;
       if (o.keepLocked !== true && W.stage) W.free = true;
@@ -77,7 +90,12 @@
     },
     unprop(p) { const st = G.world.stage; if (st && p) st.props = st.props.filter((q) => q !== p); },
     // 逐帧动画：fn(k, dt)，k 从 0 走到 1，dur 秒后结束
-    animate(dur, fn) { return new Promise((res) => G.world.anims.push({ t: 0, dur: Math.max(1e-4, dur), fn, res })); },
+    animate(dur, fn) {
+      // NaN / Infinity 会让 k 永远小于 1，await 就永远不返回；0/负数按最小一帧处理。
+      const n = Number(dur);
+      const d = Number.isFinite(n) && n > 0 ? n : 1e-4;
+      return new Promise((res) => G.world.anims.push({ t: 0, dur: d, fn, res }));
+    },
     // 按键小游戏（见 ui.startQte）：连按、看准时机、跟着节拍
     mash(o) { return G.ui.startQte(Object.assign({ type: 'mash', label: '连按 J！', need: 18, time: 4, decay: 2.5 }, o)); },
     timing(o) { return G.ui.startQte(Object.assign({ type: 'timing', label: '看准时机按 J！', speed: 1.1, zone: [0.42, 0.58], tries: 1 }, o)); },
@@ -89,7 +107,7 @@
       if (x && typeof x === 'object') { const a = this.actor(x); x = a.x; y = a.y - a.z + (y || -24); }
       const z0 = W.zoom || { k: 1, x: x != null ? x : 0, y: y != null ? y : 0 };
       const to = { k, x: x != null ? x : z0.x, y: y != null ? y : z0.y };
-      if (dur <= 0) { W.zoom = k > 1.001 ? to : null; return Promise.resolve(); }
+      if (!Number.isFinite(dur) || dur <= 0) { W.zoom = k > 1.001 ? to : null; return Promise.resolve(); }
       const from = Object.assign({}, z0);
       return this.animate(dur, (u) => {
         const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;

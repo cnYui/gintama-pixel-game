@@ -54,6 +54,7 @@ STATE_JS = """() => {
     nauto: u.narr ? !!u.narr.auto : false,
     x0: st ? st.x0 : null, x1: st ? st.x1 : null,
     ctitle: (G.lastChapter != null && G.CHAPTERS && G.CHAPTERS[G.lastChapter]) ? G.CHAPTERS[G.lastChapter].title : null,
+    save: G.save ? G.save.list() : null,      // 存档里记着哪几章通关了（全程通关后应该是 0..14）
   };
 }"""
 
