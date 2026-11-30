@@ -274,7 +274,7 @@
       return { x, y: BOX.y - h - 4, w, h };
     },
     menuLayout(m) {
-      const w = Math.max(G.f16.width(m.title || ''), ...m.options.map((o) => G.f12.width(o) + 30)) + 40;
+      const w = Math.max(G.f16.width(m.title || ''), m.note ? G.f12.width(m.note) - 16 : 0, ...m.options.map((o) => G.f12.width(o) + 30)) + 40;
       const h = (m.title ? 30 : 10) + m.options.length * 18 + (m.note ? 18 : 0) + 8;
       const x = Math.round((G.W - w) / 2), y = Math.round((G.H - h) / 2);
       return { x, y, w, h, oy: y + (m.title ? 32 : 10) };

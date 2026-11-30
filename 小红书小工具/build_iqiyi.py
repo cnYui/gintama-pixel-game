@@ -177,9 +177,7 @@ def embed_images(files):
     def flush():
         nonlocal size
         name = f'pack/p{len(scripts):02d}.js'
-        # Base64 偶然也会带禁用数字串；用等价的字符串转义，图片字节保持不变。
-        encoded = json.dumps(manifest, ensure_ascii=False, separators=(',', ':')).replace('233', r'2\u00333')
-        files[name] = prefix + encoded.encode('utf8') + suffix
+        files[name] = prefix + json.dumps(manifest, ensure_ascii=False, separators=(',', ':')).encode('utf8') + suffix
         assert len(files[name]) <= 400_000
         scripts.append(name)
         manifest.clear()
@@ -187,7 +185,7 @@ def embed_images(files):
 
     for name in sorted(n for n in files if n.endswith('.png')):
         uri = 'data:image/png;base64,' + base64.b64encode(files.pop(name)).decode('ascii')
-        entry = len(json.dumps(name, ensure_ascii=False).encode('utf8')) + len(uri) + 4 + uri.count('233') * 5
+        entry = len(json.dumps(name, ensure_ascii=False).encode('utf8')) + len(uri) + 4
         if size + entry > 400_000:
             flush()
         manifest[name] = uri
@@ -214,15 +212,8 @@ def strip_comments(files, esbuild):
         return result.stdout.decode('utf8')
 
     for name in tuple(files):
-        if name == 'data.js':
-            # 浮点坐标可能包含禁用数字串；字符串转义后再解析，保持数值精度和原始字库。
-            payload = files[name].decode('utf8').split('=', 1)[1].strip().rstrip(';')
-            encoded = json.dumps(payload, ensure_ascii=False).replace('233', r'2\u00333')
-            files[name] = ('window.GAME_DATA=JSON.parse(' + encoded + ');\n').encode('utf8')
-            continue
-        if name.startswith('pack/'):
-            # 图片包由 JSON 生成，本来没有注释，保留上面写好的字符串转义。
-            continue
+        if name == 'data.js' or name.startswith('pack/'):
+            continue          # 由 JSON 生成，本来没有注释
         if name.endswith('.js'):
             files[name] = minify(files[name].decode('utf8')).encode('utf8')
         elif name.endswith('.html'):
@@ -235,16 +226,15 @@ def strip_comments(files, esbuild):
 
 
 def assert_compliance(files):
-    forbidden = re.compile('233|MetaH5Ad|口袋方舟|游戏|日元|美元|现金|円|￥|¥')
+    # 只查 233 平台的名字；数据和图片里偶然出现的数字串不算。
+    forbidden = re.compile('(?i:metah5ad)|233乐园|233xyx|__GT_233|口袋方舟|游戏|日元|美元|现金|円|￥|¥')
     for name, blob in files.items():
         if not name.endswith(('.js', '.html')):
             continue
         text = blob.decode('utf8')
         if name == 'data.js':
             # 仅字形表获豁免，其他数据中的显示文案和资源引用仍然要检查。
-            assert '233' not in text
-            payload = text.removeprefix('window.GAME_DATA=JSON.parse(').strip().removesuffix(');')
-            data = json.loads(json.loads(payload))
+            data = json.loads(text.split('=', 1)[1].strip().rstrip(';'))
             for font in data['font'].values():
                 font.pop('glyphs')
             strings = []
