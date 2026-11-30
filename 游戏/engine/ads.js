@@ -73,6 +73,8 @@
                   ? (data.status != null ? data.status : data.rewardStatus != null ? data.rewardStatus : data.state)
                   : (data != null ? data : r.status != null ? r.status : r.rewardStatus != null ? r.rewardStatus : r.state);
                 const status = number(value);
+                // 爱奇艺转接层也可能仍在等上一条原生请求，不能当作技术故障送复活。
+                if (window.__GT_IQIYI === true && r.message === 'busy') { finish(false, 'busy', true); return; }
                 if (code !== null && code !== 0) { finish(false, 'failed', true); return; }
                 if (status === 4) { finish(true, 'rewarded', false); return; }
                 if (status === 1 && closeTimer === null) {

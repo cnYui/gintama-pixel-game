@@ -7,7 +7,7 @@ r"""把银魂打成爱奇艺「互动小应用」的 zip（解包后 < 20 MB，�
   1. 竖屏容器整体转 90°（rotate_patch），接爱奇艺 JSSDK 请求横屏（web_extras/iq_orient.js）
   2. 存档只用 localStorage（去掉小红书 Storage API）
   3. 台词 / 界面里不出现“游戏”两个字；不带 webm；三个带全角标点的素材改英文名
-  4. 图片以 data URI 打进少量 pack/pNN.js；不带 233 的广告模块
+  4. 图片以 data URI 打进少量 pack/pNN.js；广告接口转接到爱奇艺
   5. 台词里不出现货币单位（审核理由：作品中不得出现“现金符号”）
 """
 import argparse
@@ -15,6 +15,8 @@ import base64
 import hashlib
 import json
 import re
+import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -90,13 +92,14 @@ def image_refs(data):
 def source_files(media):
     files = {}
     html = read(GAME / 'index.html')
-    html = one(html, '<script src="engine/ads.js"></script>\n', '')
     html = one(html, '<meta charset="utf-8">', '<meta charset="utf-8">\n<link rel="icon" href="data:,">')
     html = one(html, '<script src="data.js"></script>',
-               f'<script async src="{IQ_SDK}"></script>\n<script src="iq_orient.js"></script>\n<script src="data.js"></script>')
+               f'<script async src="{IQ_SDK}"></script>\n<script src="iq_orient.js"></script>\n'
+               '<script>window.__GT_IQIYI = true;</script>\n<script src="iq_ad.js"></script>\n<script src="data.js"></script>')
     files['index.html'] = html.encode('utf8')
     files['iq_orient.js'] = (HERE / 'web_extras' / 'iq_orient.js').read_bytes()
-    for name in ['main.js'] + [f'engine/{p.name}' for p in sorted((GAME / 'engine').glob('*.js')) if p.name != 'ads.js'] + \
+    files['iq_ad.js'] = (HERE / 'web_extras' / 'iq_ad.js').read_bytes()
+    for name in ['main.js'] + [f'engine/{p.name}' for p in sorted((GAME / 'engine').glob('*.js'))] + \
             [f'story/{p.name}' for p in sorted((GAME / 'story').glob('*.js'))]:
         text = read(GAME / name)
         for old, new in MONEY.get(name, []):
@@ -105,6 +108,9 @@ def source_files(media):
             text = text.replace('G.world.player?.cid', '(G.world.player && G.world.player.cid)')
         if name == 'engine/save.js':
             text = strip_xhs_save(text)
+        if name == 'engine/ads.js':
+            # 仅改爱奇艺产物，其他平台继续使用原适配层和平台开关。
+            text = text.replace('window.MetaH5Ad', 'window.IqRewardAd').replace('__GT_233', '__GT_IQIYI')
         files[name] = text.encode('utf8')
     raw = read(GAME / 'data.js')
     data = json.loads(raw[len('window.GAME_DATA = '):].strip().rstrip(';'))
@@ -196,21 +202,82 @@ def embed_images(files):
     return len(scripts)
 
 
+def strip_comments(files, esbuild):
+    assert Path(esbuild).is_file(), ('找不到 esbuild，请用 --esbuild 指定', esbuild)
+
+    def minify(text, loader='js'):
+        result = subprocess.run([str(esbuild), '--minify-whitespace', '--target=es2017',
+                                 '--charset=utf8', '--legal-comments=none', f'--loader={loader}'],
+                                input=text.encode('utf8'), capture_output=True, check=True)
+        return result.stdout.decode('utf8')
+
+    for name in tuple(files):
+        if name == 'data.js' or name.startswith('pack/'):
+            continue          # 由 JSON 生成，本来没有注释
+        if name.endswith('.js'):
+            files[name] = minify(files[name].decode('utf8')).encode('utf8')
+        elif name.endswith('.html'):
+            text = re.sub(r'<!--.*?-->', '', files[name].decode('utf8'), flags=re.S)
+            text = re.sub(r'(<script\b[^>]*>)(.*?)(</script>)',
+                          lambda m: m[1] + minify(m[2]) + m[3] if m[2].strip() else m[0], text, flags=re.S)
+            text = re.sub(r'(<style\b[^>]*>)(.*?)(</style>)',
+                          lambda m: m[1] + minify(m[2], 'css') + m[3], text, flags=re.S)
+            files[name] = text.encode('utf8')
+
+
+def assert_compliance(files):
+    # 只查 233 平台的名字；数据和图片里偶然出现的数字串不算。
+    forbidden = re.compile('(?i:metah5ad)|233乐园|233xyx|__GT_233|口袋方舟|游戏|日元|美元|现金|円|￥|¥')
+    for name, blob in files.items():
+        if not name.endswith(('.js', '.html')):
+            continue
+        text = blob.decode('utf8')
+        if name == 'data.js':
+            # 仅字形表获豁免，其他数据中的显示文案和资源引用仍然要检查。
+            data = json.loads(text.split('=', 1)[1].strip().rstrip(';'))
+            for font in data['font'].values():
+                font.pop('glyphs')
+            strings = []
+
+            def collect(value):
+                if isinstance(value, str):
+                    strings.append(value)
+                elif isinstance(value, dict):
+                    for key, child in value.items():
+                        strings.append(key)
+                        collect(child)
+                elif isinstance(value, list):
+                    for child in value:
+                        collect(child)
+            collect(data)
+            text = '\n'.join(strings)
+        match = forbidden.search(text)
+        assert not match, ('产物含禁用字样', name, match.group() if match else '',
+                           text[max(0, match.start() - 30):match.end() + 30] if match else '')
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--media', required=True)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--esbuild', default=shutil.which('esbuild') or
+                    r'D:\CodeWorkSpace\rusty-lake-promo\233-listing\_ark\bin\esbuild.exe')
     a = ap.parse_args()
     files = source_files(a.media)
     rotate(files)
     compliance(files)
     packs = embed_images(files)
+    strip_comments(files, a.esbuild)
+    assert_compliance(files)
     unpacked = sum(map(len, files.values()))
     assert len(files) <= 500 and unpacked < 20_000_000, (len(files), unpacked)
     assert all(Path(n).suffix in IQ_FILES and all(PATH_PART.fullmatch(p) for p in n.split('/')) for n in files)
     html = files['index.html'].decode('utf8')
     assert all(s in files or s == IQ_SDK for s in re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', html))
+    assert html.index('src="iq_ad.js"') < html.index('src="engine/core.js"') < html.index('src="engine/ads.js"')
+    assert 'window.__GT_IQIYI=true' in html
     out = Path(a.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for n in sorted(files, key=lambda n: (n != 'index.html', n)):
             z.writestr(zipfile.ZipInfo(n), files[n], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)

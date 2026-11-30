@@ -79,7 +79,7 @@
       await S.say('otae', '找过了哦。可是那个人……好像就是警察呢～', { actor: a, expr: 'dark_smile' });
       S.pose(a, 'idle_happy');
       await S.say('otae', '万事屋什么活都接吧？请帮我把他找出来。报酬是——我亲手做的煎蛋～', { actor: a, expr: 'happy' });
-      await S.say('gintoki', '……那个报酬，能换成现金吗。');
+      await S.say('gintoki', '……那个报酬，能换成钱吗。');
       S.pose(a, 'eat_dango');
       F().asked = true;
       S.hint('跟踪狂就躲在这条街上。三个草丛里，哪一个长了张脸？（靠近调查）', 7);

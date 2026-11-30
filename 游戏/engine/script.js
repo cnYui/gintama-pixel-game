@@ -80,6 +80,12 @@
       if (G.ui.menu === loading) G.ui.menu = null;
       G.input.down = {}; G.input.endStep();
       if (result && result.success === true) { release(); return; }
+      // 只给爱奇艺的技术故障兜底；重复请求、主动取消和没看完都不能发奖。
+      if (window.__GT_IQIYI === true && result && result.technical === true &&
+          result.reason !== 'busy' && result.reason !== 'cancelled') {
+        G.ui.hint('广告暂时无法播放，本次免费复活', 5);
+        release(); return;
+      }
       const message = result && !result.technical ? '看完广告才能复活' : '广告暂时看不了，稍后再试';
       G.ui.hint(message, 5);
     }
