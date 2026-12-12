@@ -242,7 +242,8 @@
         const fx = b.x + 4, fy = b.y + 4, fw = 36, fh = 34;
         g.fillStyle = '#2c2a3e'; g.fillRect(fx, fy, fw, fh);
         g.fillStyle = '#4a4660'; g.fillRect(fx, fy, fw, 1);
-        if (img && G.ready(img)) {
+        const fresh = (!d.expr || d.expr === 'normal' || d.expr === 'default' || !img) && G.cast.portrait(g, d.who, fx, fy + 1, fw, fh - 1);
+        if (!fresh && img && G.ready(img)) {
           // 原片的对话头像就是小人头像放大 2 倍；放不下的部分裁掉（底边对齐）
           const s = img.width * 2 <= 48 && img.height * 2 <= 48 ? 2 : 1;
           const w = img.width * s, h = img.height * s;
@@ -418,7 +419,8 @@
       if (p) {
         G.box(g, 4, 4, 112, 20, { fill: 'rgba(14,16,28,0.8)' });
         const img = G.head(p.cid, p.hp / p.maxHp < 0.3 ? 'hurt' : 'normal');
-        if (img && G.ready(img)) g.drawImage(img, 6, 5 + Math.max(0, 18 - img.height), Math.min(img.width, 20), Math.min(img.height, 18));
+        const fresh = p.hp >= p.maxHp * 0.3 && G.cast.portrait(g, p.cid, 6, 5, 20, 18);
+        if (!fresh && img && G.ready(img)) g.drawImage(img, 6, 5 + Math.max(0, 18 - img.height), Math.min(img.width, 20), Math.min(img.height, 18));
         G.f12.draw(g, p.name, 28, 6, '#fff');
         G.skills.hud(g, G.world, p);
         const k = p.hp / p.maxHp;

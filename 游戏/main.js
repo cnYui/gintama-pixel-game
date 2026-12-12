@@ -185,7 +185,9 @@
     if (!a || !G.ready(im)) return;
     const [cw, ch] = c.cell, [px, py] = c.pivot, f = Math.floor(t * (a.fps || 6)) % a.frames;
     g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); if (flip) g.scale(-1, 1);
-    g.drawImage(im, f * cw, a.row * ch, cw, ch, -px * 2, -py * 2, cw * 2, ch * 2); g.restore();
+    if (c === G.D.chars['cast_'+id] && animation === 'idle') G.cast.drawTitle(g,id,im,c,f);
+    else g.drawImage(im, f * cw, a.row * ch, cw, ch, -px * 2, -py * 2, cw * 2, ch * 2);
+    g.restore();
   }
   const titleScene = {
     name: 'title',
