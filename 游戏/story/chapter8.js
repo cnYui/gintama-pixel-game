@@ -151,7 +151,7 @@
       const qs = qState();
       rebels.forEach((r, i) => {
         if (qs && qs[i] === 1 && r.hitT == null) r.hitT = t;
-        const at = G.atlas(GRUNTS[r.v]);
+        const at = G.cast.sheet(GRUNTS[r.v]);
         const bx = r.x0 - u * 6;
         if (r.hitT == null) { const a = at.anim('ready'); at.draw(g, 'ready', Math.floor(t * a.fps + i) % a.frames, Math.round(bx), roofY, { flip: true }); }
         else {
@@ -253,7 +253,7 @@
     const ghost = S.prop({ type: 'custom', x: h.x, y: h.y, depth: 900, t0: st.t, draw: (g, x, y, tt) => {   // 托西的魂挥着手飘走
       const u = tt - ghost.t0;
       if (u > 2) return;
-      const at = G.atlas('toshi');
+      const at = G.cast.sheet('toshi');
       g.globalAlpha = Math.max(0, 0.6 - u * 0.3);
       at.draw(g, 'wave', Math.floor(tt * 8) % at.anim('wave').frames, Math.round(x - 10 - u * 10), Math.round(y - 20 - u * 40));
       g.globalAlpha = 1;

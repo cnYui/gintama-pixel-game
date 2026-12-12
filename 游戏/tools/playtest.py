@@ -487,7 +487,10 @@ def route_ch1(T):
     T.use(36, 176)           # 电视
     T.use(142, 168)          # 「糖分」→ 私房钱
     T.shot("office_money")
-    T.walk_to(338, 168)
+    # 从茶几南侧绕过右边沙发，避免键盘采样落在碰撞区内。
+    T.walk_to(140, 183)
+    T.walk_to(340, 183)
+    T.walk_to(340, 168)
     T.key("Enter")
     time.sleep(0.4)
     T.advance(timeout=60, stop=lambda s: s["choice"])

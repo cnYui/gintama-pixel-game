@@ -1,0 +1,91 @@
+{
+  "alpha": 128,
+  "colors": [
+    "111512",
+    "1b2025",
+    "36313e",
+    "575064",
+    "f9f4e9",
+    "ffd1a4",
+    "eb996f",
+    "344f87",
+    "882519",
+    "d54927",
+    "ff7544",
+    "ffa064",
+    "76182a",
+    "b51e31",
+    "ed4040",
+    "ffcd4d",
+    "572858",
+    "a65aad"
+  ],
+  "records": [
+    {
+      "file": "source.png",
+      "id": "normal",
+      "sourceRect": [
+        622,
+        15,
+        881,
+        710
+      ],
+      "cell": [
+        80,
+        104
+      ],
+      "anchor": [
+        38,
+        99
+      ],
+      "height": 91,
+      "width": 34,
+      "dx": 17,
+      "dy": 8
+    },
+    {
+      "file": "source.png",
+      "id": "compact",
+      "sourceRect": [
+        1228,
+        145,
+        1545,
+        710
+      ],
+      "cell": [
+        80,
+        64
+      ],
+      "anchor": [
+        38,
+        59
+      ],
+      "height": 46,
+      "width": 26,
+      "dx": 23,
+      "dy": 13
+    },
+    {
+      "file": "side-source.png",
+      "id": "side",
+      "sourceRect": [
+        125,
+        223,
+        691,
+        1691
+      ],
+      "cell": [
+        80,
+        64
+      ],
+      "anchor": [
+        38,
+        59
+      ],
+      "height": 46,
+      "width": 21,
+      "dx": 26,
+      "dy": 13
+    }
+  ]
+}

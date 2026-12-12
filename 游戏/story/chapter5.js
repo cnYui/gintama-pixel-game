@@ -239,7 +239,7 @@
       }
       g.fill();
     }
-    const at = G.atlas('katsura'), an = at.anim('point');
+    const at = G.cast.sheet('katsura'), an = at.anim('point');
     at.draw(g, 'point', Math.min(an.frames - 1, Math.floor(t / 1.2 * an.frames)), 306, 190, { scale: 4, flip: true });
     const slam = (key, t0, cx, cy, jitter) => {
       if (t < t0) return;

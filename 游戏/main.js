@@ -29,6 +29,7 @@
     ['攻击', 'J / Z（连按三连击）'],
     ['跳跃', 'K / X（空中按 J = 跳斩）'],
     ['防御', '按住 L / C（挡住正面的攻击）'],
+    ['招式 / 换人', 'U 出招　I 闪身　Q 换人'],
     ['暂停', 'Esc'],
   ];
   // 手机 / 平板（屏幕上有按键）时的操作说明：按键名字和屏幕上的按钮一致
@@ -39,6 +40,7 @@
     ['攻击', 'J（连点三连击）'],
     ['跳跃', 'K（空中点 J = 跳斩）'],
     ['防御', '按住 L（挡住正面的攻击）'],
+    ['招式 / 换人', 'U 出招　I 闪身　Q 换人'],
     ['暂停', '右上角的暂停钮'],
   ];
   const touchOn = () => !!(G.touch && G.touch.on);
@@ -78,7 +80,7 @@
     G.S.busy = false;
     G.ui.reset(); G.fx.clear();
     G.world.stage = null; G.world.player = null; G.world.combat = false; G.world.free = false;
-    G.world.anims = []; G.world.ticks = []; G.world.shots = []; G.world.zoom = null;
+    G.world.party = []; G.world.anims = []; G.world.ticks = []; G.world.shots = []; G.world.zoom = null;
     G.fadeAlpha = 0; G.flashAlpha = 0; G.hitStop = 0; G.impactT = 0; G.screenFilter = null;
   }
 
@@ -177,13 +179,14 @@
     g.restore(); return true;
   }
   function titleActor(g, id, animation, x, y, t, flip = false) {
-    const c = G.D.chars[id];
+    const c = G.D.chars['cast_' + id] || G.D.chars[id];
     if (!c) return;
     const a = c.animations[animation] || c.animations.idle, im = G.image(c.image);
     if (!a || !G.ready(im)) return;
-    const [cw, ch] = c.cell, [px, py] = c.pivot, f = Math.floor(t * 6) % a.frames;
+    const [cw, ch] = c.cell, [px, py] = c.pivot, f = Math.floor(t * (a.fps || 6)) % a.frames;
     g.save(); g.imageSmoothingEnabled = false; g.translate(x, y); if (flip) g.scale(-1, 1);
-    g.drawImage(im, f * cw, a.row * ch, cw, ch, -px * 2, -py * 2, cw * 2, ch * 2); g.restore();
+    g.drawImage(im, f * cw, a.row * ch, cw, ch, -px * 2, -py * 2, cw * 2, ch * 2);
+    g.restore();
   }
   const titleScene = {
     name: 'title',
@@ -202,7 +205,7 @@
       // 有存档时多一项“继续游戏”，放第一项（默认选中）；没有存档时菜单和原来一样
       this.items = [];
       if (this.hasSave) this.items.push({ act: 'continue', label: this.allDone ? `重温${chapterTag(this.nextCh)}（已通关）` : `继续游戏（${chapterTag(this.nextCh)}）` });
-      this.items.push({ act: 'new', label: '从序章开始' }, { act: 'chapters', label: '选择章节' }, { act: 'help', label: '操作说明' });
+      this.items.push({ act: 'new', label: '从序章开始' }, { act: 'chapters', label: '选择章节' }, { act: 'dojo', label: '万事屋三连战' }, { act: 'help', label: '操作说明' });
     },
     // “选择章节”页的行：每章一行（通关过的前面带 ★），有存档时再多一行“清除存档”，最后是“返回”
     chapterRows() {
@@ -275,6 +278,11 @@
         G.audio.sfx('title_hit', 0.6);
         const act = this.items[this.idx].act;
         if (act === 'continue') { G.audio.stopMusic(0.6); G.playFrom(this.nextCh); }
+        else if (act === 'dojo') {
+          const run = ++G.runId;
+          resetWorld(); G.flags = {}; G.setScene(G.worldScene);
+          G.runDojo(run);
+        }
         else if (act === 'new') { G.audio.stopMusic(0.6); G.playFrom(0); }
         else if (act === 'chapters') { this.mode = 'chapters'; this.idx = this.hasSave ? this.nextCh : 0; }   // 光标直接停在“继续”的那一章
         else this.mode = 'help';
@@ -329,13 +337,13 @@
       const bob = Math.round(Math.sin(this.t * 1.6) * 1.5);
       g.drawImage(logo, Math.round((G.W - logo.width) / 2), 10 + bob);
       g.drawImage(rib, Math.round((G.W - rib.width) / 2), 104);
-      G.f12.draw(g, '～ 游 戏 版 ～', G.W / 2, 124, '#fff2c8', { align: 'center', outline: '#2a1420' });
+      if (this.items.length <= 4) G.f12.draw(g, '～ 游 戏 版 ～', G.W / 2, 124, '#fff2c8', { align: 'center', outline: '#2a1420' });
       if (this.mode === 'help') {
         G.box(g, 46, 40, 292, 150, { border: '#ffd34a' });
         G.f16.draw(g, '操作说明', G.W / 2, 48, '#ffe9a8', { align: 'center', outline: '#1a1020' });
         helpLines().forEach(([a, b], i) => {
-          G.f12.draw(g, a, 64, 74 + i * 15, '#ffd34a');
-          G.f12.draw(g, b, 140, 74 + i * 15, '#fff');
+          G.f12.draw(g, a, 64, 68 + i * 13, '#ffd34a');
+          G.f12.draw(g, b, 140, 68 + i * 13, '#fff');
         });
         G.f12.draw(g, touchOn() ? '点一下屏幕返回' : '按 Enter 返回', G.W / 2, 176, '#9a93a8', { align: 'center' });
         return;
@@ -345,13 +353,13 @@
       drawTitleRays(g, this.t);
       titleImage(g, 'env', 0, 0, 1, .4);
       for (const p of this.petals) { g.fillStyle = (p.s | 0) % 2 ? '#ffc4d8' : '#ff9ec0'; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 1); }
-      titleActor(g, 'kagura', 'idle', 150, 182, this.t);
-      titleActor(g, 'shinpachi', 'idle', 236, 182, this.t, true);
-      titleActor(g, 'gintoki', 'arms_crossed', 194, 184, this.t);
+      titleActor(g, 'kagura', 'idle', 130, 177, this.t);
+      titleActor(g, 'shinpachi', 'idle', 254, 177, this.t, true);
+      titleActor(g, 'gintoki', 'idle', 192, 179, this.t);
       if (['logo_main', 'logo_sub', 'logo_en'].every(name => G.ready(G.image(TITLE_A[name])))) {
         titleImage(g, 'logo_sub', 192, 6, 1, 1, true);
-        titleImage(g, 'logo_main', 192, 22, 1, 1, true);
-        titleImage(g, 'logo_en', 192, 76, 1, 1, true);
+        titleImage(g, 'logo_main', 192, 18, 1, 1, true);
+        titleImage(g, 'logo_en', 192, 70, 1, 1, true);
         const half = G.image(TITLE_A.logo_main).width / 2;
         titleImage(g, 'emblem', 192 - half - 20 - 15, 30, 2);
         titleImage(g, 'emblem', 192 + half + 20 - 15, 30, 2);
