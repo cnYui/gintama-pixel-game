@@ -10,12 +10,13 @@ const feet=[
 export function storyFrames({load,cut,save,ids}){
  const scenes={},reviews=[],pals=[];
  poses.forEach((group,n)=>{
-  const art=load('scene'+n+'.png');
+  const art=load('act-'+n+'.png');
+  const approved=n===0?null:load('scene'+n+'.png');
   group.forEach((key,k)=>{
    const [cid,name]=key.split(':'),i=ids.indexOf(cid);
    const j=n*12+k,row=Math.floor(k/6),x=k%6*362;
-   // 红樱刀尖跨过了等分线，边界取刀尖与凤仙之间的透明列。
-   const f=cut(art,i,[j===28?1480:x,row*362,j===27?1480:x+362,row*362+362],heights[j],feet[j]);
+   const source=['gintoki','kagura','shinpachi__apron'].includes(cid)?approved:art;
+   const f=cut(source,i,[x,row*362,x+362,row*362+362],heights[j],feet[j]);
    (scenes[cid]??={})[name]=f;
    if(!(k%6)){reviews.push([]);pals.push([])}
    reviews.at(-1).push(f);pals.at(-1).push(i);

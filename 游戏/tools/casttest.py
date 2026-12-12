@@ -17,6 +17,8 @@ import math
 art=game.parent/'美术/主要人物'
 rig=json.loads((art/'joints.json').read_text(encoding='utf8'))['contract']
 assert set(rig)==actors
+fixed={'gintoki','shinpachi','kagura','gintoki__cloak','shinpachi__apron','sadaharu','elizabeth'}
+assert {key for key,c in rig.items() if 'model' in c}==actors-fixed
 for name,binding in rig.items():
     config,tracks=binding['config'],binding['clips']
     atlas=data['cast_'+name]
@@ -52,6 +54,23 @@ for k,v in data.items():
             if name in ['idle','walk','run','guard','umbrella_shoot']:
                 assert bb[3]==59,(k,name,i,bb)
             count+=1
+    # 人形角色的发型、眼睛、发饰跟随头部挂点做整数平移。抽查每一帧的非透明像素。
+    binding=rig[v['name']]
+    if 'model' in binding and k!='cast_grunt__s08':
+        config=binding['config']
+        hh=binding['model']['head']
+        assert .35<=hh/v['height']<=.47 and config['neck']==58-v['height']+hh,k
+        top=59-v['height']
+        head=im.crop((0,top,80,top+hh-2))
+        points=[(x,y,head.getpixel((x,y))) for x in range(80) for y in range(head.height) if head.getpixel((x,y))[3]]
+        for action in ['walk','run','jump','dodge','hit','guard','punch','kick','attack','thrust','slash_up']:
+            clip=v['animations'][action]
+            for index,posture in enumerate(binding['clips'][action]):
+                if posture.get('cel'): continue
+                u,t=posture['spine'][2]
+                x0=80*index+u-38
+                y0=64*clip['row']+top+t-config['neck']
+                assert all(im.getpixel((x0+x,y0+y))==pixel for x,y,pixel in points),(k,action,index)
     if k in ('cast_gintoki','cast_shinpachi'):
         # 头部以突进帧为准。检查常用动作头部轮廓，避免动作切换时再次放大。
         ceiling=25 if k=='cast_gintoki' else 23

@@ -1,3 +1,4 @@
+import {dressCast,models} from './models.mjs';
 import {chain,dimensions,layerOrder,register,specialRig} from './skeleton.mjs';
 // 角色分片、骨点与动作帧。基准图和特殊动作均来自同目录生图稿。
 import {storyFrames,variants} from './story.mjs';
@@ -77,6 +78,7 @@ function bindSmallHeads(){
    }
    originals[i]=out;neck[i]=bottom;hand[i]=46;
  }
+ dressCast({ids,heights,originals,neck,shoulder,hand,hip,load,cut});
  save('idle.png',[originals],[originals.map((_,j)=>j)]);
 }
 bindSmallHeads();
@@ -133,12 +135,32 @@ function pose(i,kind,phase=0){
    }
  }
  const cloak=i===47||i===48;
+ const fresh=models.has(ids[i]);
+ // 束发、长发、围巾和刀鞘横跨原袖子区域，单独留在身体后方。
+ const trailing=fresh&&[6,10,11,27,29,34,35,37,38,39,40,43,44,45,46].includes(i);
+ const robe=fresh&&[5,6,7,8,9,11,26,32,35,36,37,38,39,41,46,55,56,57,58].includes(i);
  arm(1);
  leg(1);leg(-1);
- for(let y=top;y<h+5;y++)for(let x=20;x<55;x++){
+ for(let y=top;y<(robe?55:h+5);y++)for(let x=18;x<56;x++){
    const val=src[y][x];
    const skirt=[26,29,32,35,36,37,38,39,41,46,47,48,55,56,57,58].includes(i)||[0,1,5,6,7,8,9,11].includes(i);
+   if(robe&&y>=h+1){
+     if(y<54&&val>=0&&x>=28&&x<=48)dot(dst,x+Math.round(lean*.25),y+bob,val);
+     continue;
+   }
    if(y>=h+(skirt?4:1)&&!(k&&x<29))continue;
+   if(fresh&&!cloak&&y>=armTop-1&&y<=fist+2&&x<=sx+2){
+     // 补齐肩线到腰带之间的躯干内侧。旧手腕随手臂贴图一起移走。
+     const tx=x+lean*Math.max(0,(h-y)/(h-top));
+     if(x>=sx){
+       const fill=src[y][sx+3];
+       dot(dst,tx,y+bob,x===sx?0:fill>=0&&fill!==5&&fill!==6?fill:1);
+     }else if(trailing&&x<sx-2&&val>=0&&![5,6].includes(val)){
+       dot(dst,tx,y+bob,val);
+     }
+     continue;
+   }
+   if(fresh&&!cloak&&x>=44&&y>=fist-3&&y<=fist+2&&x<50)continue;
    if(!cloak&&y>=armTop&&y<=fist+1&&((x>=sx-4&&x<=sx+2)||(x>=44&&x<48&&y>=fist-3))) {
      if((x>=sx&&x<=sx+2)||(i>=25&&x>=sx-4&&x<sx&&[37,38,39,40,43,44,45,46].includes(i)&&y>=fist-4&&val>=0))dot(dst,x+lean*.5,y+bob,src[y][sx+3]>=0?src[y][sx+3]:1);
      continue;
@@ -147,13 +169,15 @@ function pose(i,kind,phase=0){
  }
  if(!cloak||strike||kind==='wave')arm(-1);
  else bones.nearArm=chain([sx+lean*.6,armTop+bob],[sx+lean*.6-1,fist+bob],bindings[i].arm,-1);
- for(let y=0;y<=top;y++)for(let x=15;x<61;x++)if(src[y][x]>=0)dot(dst,x+headX,y+headY,src[y][x]);
+ const paintHead=()=>{for(let y=0;y<=top;y++)for(let x=15;x<61;x++)if(src[y][x]>=0)dot(dst,x+headX,y+headY,src[y][x]);};
+ if(!fresh)paintHead();
  if(strike && blade.includes(i)&&bones.farArm){
    const [x,y]=bones.farArm[2];
    const tip=kind==='upper'?[x+10,y-17]:[Math.min(77,x+19),y+(kind==='drive'?0:5)];
    bones.prop=[[x,y],tip];
    stroke(dst,[x+2,y],tip,0,3);stroke(dst,[x+2,y],tip,4,1);
  }
+ if(fresh)paintHead();
  if(kind==='shout')stroke(dst,[44,top-2],[46,top-2],8,2);
  if(kind==='dodge'||fast)for(let j=0;j<3;j++)stroke(dst,[15+j,41+4*j],[23+j,41+4*j],k?17:3);
  return {dst,bones};
@@ -336,7 +360,7 @@ for(let i=0;i<ids.length;i++){
  const file='assets/cast/'+id+'.png';
  save(out+id+'.png',sheet.map(a=>a.concat(Array(8-a.length).fill(blank()))),i);
  // 对话取大头和领口，定春单取右侧，避免把尾巴带入头像框。
- const faceH=(i<2||id==='shinpachi__apron'||id==='gintoki__cloak')?neck[i]-(59-heights[i])+3:Math.ceil(heights[i]*.56)+2;
+ const faceH=(models.has(id)||i<2||id==='shinpachi__apron'||id==='gintoki__cloak')?neck[i]-(59-heights[i])+3:Math.ceil(heights[i]*.56)+2;
  const faceTop=59-heights[i];
  const cols=idle.slice(faceTop,faceTop+faceH).flatMap(r=>r.map((v,x)=>v>=0?x:-1)).filter(x=>x>=0);
  const left=id==='sadaharu'?37:Math.min(...cols);
@@ -363,6 +387,7 @@ for(let i=0;i<ids.length;i++){
  Object.assign(records['cast_'+id].aliases,variants[id]??{});
  for(const key of Object.keys(map))delete records['cast_'+id].aliases[key];
  contract[id]=register(id,sheet,map,bindings[i],rig);
+ if(models.has(id))contract[id].model=models.get(id);
  const sample=(n,f=0)=>sheet[map[n]?.row]?.[f]??idle;
  review.push([idle,sample('walk'),sample('walk',2),sample('walk',4),sample('dodge',1),sample('guard'),sample('attack',1),sample('attack',3),sample('thrust',1),sample('jump'),sample('hit')]);
  if([0,1,12].includes(i))keyFrames.push(review.at(-1));
