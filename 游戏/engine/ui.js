@@ -187,7 +187,7 @@
         const lines = G.f12.wrap(h.text, tc ? Math.max(200, Math.min(344, 2 * (G.touch.safe.sys - 6 - G.W / 2))) : 344);
         const w = Math.max(...lines.map((l) => G.f12.width(l))) + 16;
         const hh = lines.length * 14 + 6;
-        const y = tc ? 30 + (this.hud ? G.world.allies().length * 14 : 0) + (this.hud && this.timer && G.touch.safe.sys < G.W - 2 ? 17 : 0)
+        const y = tc ? 30 + (this.hud ? Math.max(21, G.world.allies().length * 14) : 0) + (this.hud && this.timer && G.touch.safe.sys < G.W - 2 ? 17 : 0)
           : this.dlg || this.choiceBox ? 30 : G.H - hh - 6;   // 平时放底部，免得挡住血条和名牌
         G.box(g, Math.round((G.W - w) / 2), y, w, hh, { fill: 'rgba(20,18,30,0.86)', border: '#ffd34a' });
         lines.forEach((l, i) => G.f12.draw(g, l, G.W / 2, y + 4 + i * 14, '#fff', { align: 'center' }));
@@ -420,6 +420,7 @@
         const img = G.head(p.cid, p.hp / p.maxHp < 0.3 ? 'hurt' : 'normal');
         if (img && G.ready(img)) g.drawImage(img, 6, 5 + Math.max(0, 18 - img.height), Math.min(img.width, 20), Math.min(img.height, 18));
         G.f12.draw(g, p.name, 28, 6, '#fff');
+        G.skills.hud(g, G.world, p);
         const k = p.hp / p.maxHp;
         G.bar(g, 28, 19, 82, 3, k, k < 0.3 ? '#ff6040' : '#e8c440');
       }

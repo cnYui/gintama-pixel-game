@@ -51,6 +51,13 @@ def walk(o):
     elif isinstance(o, list): [walk(v) for v in o]
     elif isinstance(o, dict): [walk(v) for v in o.values()]
 walk(data)
+# 新角色清单在 data.js 之后载入，图片也要跟随 WebP 分包。
+cast_path = 'assets/cast/manifest.js'
+cast_prefix = 'Object.assign(window.GAME_DATA.chars,'
+cast_source = rd(os.path.join(G, cast_path)).strip()
+assert cast_source.startswith(cast_prefix) and cast_source.endswith(');')
+cast = json.loads(cast_source[len(cast_prefix):-2])
+walk(cast)
 # 代码里硬写的图片路径（data.js 没登记，原来压缩版漏了 war/tent.png）
 for f in ['story/stages.js']:
     for m in re.finditer(r"['\"](assets/[^'\"]+\.png)['\"]", rd(os.path.join(G, f))): png_refs.add(m.group(1))
@@ -79,6 +86,8 @@ def retarget(o):
     if isinstance(o, list): return [retarget(v) for v in o]
     if isinstance(o, dict): return {k: retarget(v) for k, v in o.items() if not (k == 'webm' and isinstance(v, str))}
     return o
+wr(os.path.join(OUT, cast_path), cast_prefix +
+   json.dumps(retarget(cast), ensure_ascii=False, separators=(',', ':')) + ');\n')
 data2 = retarget(data)
 audio_refs = []
 if SILENT:

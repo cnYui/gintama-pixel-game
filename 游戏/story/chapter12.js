@@ -45,7 +45,7 @@
     S.zoom(1, null, null, 0.2);
     S.unpose(km);
     S.letterbox(false);
-    S.hint('现在操控神乐（招式一样：J 攻击、K 跳、L 挡）——和神威打', 6);
+    S.hint('神乐　按住 U 伞射，跳起按 U 飞踢，I 闪身', 6);
     const storm = (dt) => { if (G.world.stage !== st) return true; if (Math.random() < dt / 5) lightning(S); return false; };
     G.world.ticks.push(storm);
     await S.fight({
