@@ -753,7 +753,7 @@
     if (F().gag_zura) { await S.say('katsura', '……攘夷志士桂小太郎，今天也在为国家奔走。……嗯？这个荞麦面好吃。', { actor: kt }); return; }
     S.letterbox(true);
     await S.say('gintoki', '……假发～', { expr: 'smug' });
-    const P = PR(), ka = G.atlas('katsura');
+    const P = PR(), ka = G.cast.sheet('katsura');
     let turned = false, zura = null, keira = null, eli = null;
     const D3 = overlay((g, u) => {
       // 转起来的放射背景

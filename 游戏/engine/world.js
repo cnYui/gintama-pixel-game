@@ -79,7 +79,7 @@
     }
     animDone() { const a = this.a; return a.kind !== 'loop' && this.animT * a.fps * this.animSpeed >= a.frames; }
     drawScale() { return this.scale * (G.spatial ? G.spatial.actorScale(this) : 1); }
-    headY() { return this.y - this.z - (this.atlas.py - 4) * this.drawScale(); }
+    headY() { return this.y - this.z - G.cast.height(this) * this.drawScale(); }
     draw(g, camX, camY) {
       if (!this.visible) return;
       const sx = Math.round(this.x - camX), sy = Math.round(this.y - camY);
@@ -98,7 +98,7 @@
         g.drawImage(im, -r.ax, -r.ay); g.restore();
       };
       if (r) rideImg(r.frames ? r.frames[Math.floor(G.time * (r.fps || 8)) % r.frames.length] : r.image);
-      this.atlasFor(this.anim).draw(g, this.anim, this.frameIndex(), sx + (r && r.dx ? r.dx * this.facing : 0), sy - Math.round(this.z) - (r ? r.seat || 0 : 0), {
+      G.cast.draw(this, g, sx + (r && r.dx ? r.dx * this.facing : 0), sy - Math.round(this.z) - (r ? r.seat || 0 : 0), {
         flip: this.facing < 0, scale: this.drawScale(), alpha: blink ? 0.45 : this.alpha, flash: this.flash, rot: this.rot, tint: this.tint,
       });
       if (r && r.front) rideImg(r.front);
@@ -218,14 +218,17 @@
       a.fired = new Set();
       const anim = a.atlas.has(spec.anim) ? spec.anim : 'attack';
       a.play(anim, { restart: true, speed: spec.fps / a.atlas.anim(anim).fps });
-      if (a.team === 'player') a.x += a.facing * 2;
+      if (a.team === 'player') this.move(a, a.facing * 2, 0);
       if (!spec.fire) G.audio.sfx('whoosh', 0.3, G.rand(1.0, 1.2));
     },
     updateAttack(a) {
       const spec = a.atk;
       const f = a.frameIndex();
       if (f >= spec.active[0] && f <= spec.active[1]) this.hitCheck(a, spec);
-      if (spec.fire) for (const ff of spec.fire) if (f >= ff && !a.fired.has(ff)) { a.fired.add(ff); this.shoot(a, spec.shot); }
+      if (spec.fire) for (const ff of spec.fire) if (f >= ff && !a.fired.has(ff)) {
+        a.fired.add(ff);
+        this.shoot(a, spec.shot, a.cid === 'kagura' && a.anim === 'umbrella_shoot' ? G.cast.tip(a) : {});
+      }
       if (a.team === 'player' && G.input.hit('attack')) a.buffer = true;
       if (a.animDone() || a.stateT > 1.4) {
         if (a.team === 'player' && a.buffer && a.combo >= 0 && a.combo < COMBO.length - 1 && this.free) this.startAttack(a, COMBO[a.combo + 1], a.combo + 1);
@@ -242,19 +245,24 @@
         if (att.hitList.has(t) || t.invuln > 0 || t.state === 'down') continue;
         const dx = (t.x - att.x) * att.facing;
         if (dx < spec.reach[0] * sc - 3 || dx > spec.reach[1] * sc + 3) continue;
-        if (Math.abs(t.y - att.y) > 8 * Math.max(sc, t.scale)) continue;
+        if (Math.abs(t.y - att.y) > (spec.area ? 18 : 8) * Math.max(sc, t.scale)) continue;
         if (Math.abs(t.z - att.z) > 26) continue;
         att.hitList.add(t);
-        this.hit(att, t, spec);
+        this.hit(spec.area ? {x:att.x, facing:Math.sign(t.x-att.x) || att.facing, team:att.team} : att, t, spec);
       }
     },
     hit(att, t, spec) {
-      const cx = (att.x + t.x) / 2, cy = t.y - t.z - 16 * t.scale;
+      const cx = (att.x + t.x) / 2, cy = t.y - t.z - Math.round(G.cast.height(t) * .47) * t.scale;
       const guarding = t.state === 'guard' && G.sign(att.x - t.x) === t.facing;
       if (guarding) {
         G.audio.sfx('clang', 0.8, G.rand(0.95, 1.1));
         G.fx.spark(cx, cy, '#cfe8ff', 5);
-        t.vx = att.facing * 70;
+        const perfect = G.skills.perfect(t);
+        t.vx = perfect ? 0 : att.facing * 70;
+        if (perfect && att.team === 'enemy' && att.atlas) {
+          att.state = 'hurt'; att.stateT = 0; att.vx = -att.facing * 100;
+          att.play('hit', {restart:true}); att.cool = 0.8;
+        }
         G.hitStop = 0.04;
         return;
       }
@@ -313,7 +321,7 @@
       const dir = o.dir || a.facing;
       const sc = a.scale || 1;
       const s = Object.assign({ t: 0, life: 2.4, side: side(a) }, shot, {
-        x: a.x + dir * 14 * sc, y: a.y, z: (o.z != null ? o.z : 18) * sc, vx: dir * (shot.speed || 200), vz: shot.arc || 0,
+        offset:o.offset, x: a.x + dir * (o.offset || 14) * sc, y: a.y, z: (o.z != null ? o.z : 18) * sc, vx: dir * (shot.speed || 200), vz: shot.arc || 0,
         dir, owner: a,
       });
       if (shot.spread) s.y += G.rand(-shot.spread, shot.spread);
@@ -350,12 +358,18 @@
         if (!done) {
           for (const t of this.stage.actors) {
             if (t.remove || t.dead || t.team === 'npc' || side(t) === s.side || t.state === 'down') continue;
-            if (Math.abs(t.x - s.x) > 8 * t.scale || Math.abs(t.y - s.y) > 7 * t.scale) continue;
+            const near = s.offset && s.t <= dt && (t.x - s.owner.x) * s.dir >= -2 && (s.x - t.x) * s.dir >= 0;
+            if ((!near && Math.abs(t.x - s.x) > 8 * t.scale) || Math.abs(t.y - s.y) > 7 * t.scale) continue;
             if (Math.abs(t.z + 16 * t.scale - s.z) > 18 * t.scale) continue;   // 跳起来就躲过去了
             if (t.invuln > 0) continue;
             const guarding = t.state === 'guard' && G.sign(s.x - t.x) === t.facing;
             if (guarding) {
               G.audio.sfx('clang', 0.7, G.rand(1.1, 1.3)); G.fx.spark(s.x, s.y - s.z, '#cfe8ff', 4);
+              if (G.skills.perfect(t)) {
+                s.side = side(t); s.owner = t; s.dir *= -1; s.vx *= -1;
+                s.x = t.x + s.dir * 10; s.t = 0;
+                break;
+              }
               if (s.explode) this.explode(s);
             } else if (s.explode) this.explode(s);
             else this.hit({ x: s.x - s.dir * 6, facing: s.dir, team: s.side, scale: 1 }, t, { dmg: s.dmg, kb: s.kb, sfx: 'hit' });
@@ -413,6 +427,8 @@
             if (can && I.hit('jump')) { p.state = 'jump'; p.vz = 165; p.air = false; p.play('jump'); G.audio.sfx('jump', 0.5); }
             break;
           }
+          if (can && this.combat && mx) p.facing = mx;
+          if (can && this.combat && G.skills.ground(this, p, mx, my)) break;
           if (mx || my) {
             p.state = 'walk';
             if (mx) p.facing = mx;
@@ -423,10 +439,12 @@
           if (!can) break;
           if (this.combat && I.hit('attack')) this.startAttack(p, COMBO[0], 0);
           else if (I.hit('jump')) { p.state = 'jump'; p.vz = this.combat ? 175 : 150; p.air = false; p.play('jump'); G.audio.sfx('jump', 0.5); }
-          else if (this.combat && I.isDown('guard')) { p.state = 'guard'; p.play('guard'); }
+          else if (this.combat && I.isDown('guard')) { p.state = 'guard'; p.stateT = 0; p.play('guard'); }
           break;
         }
-        case 'attack': this.updateAttack(p); break;
+        case 'volley':
+        case 'evade': G.skills.motion(this, p, dt, ...axis()); break;
+        case 'attack': G.skills.attack(this,p,dt); this.updateAttack(p); break;
         case 'jump': {
           const [mx, my] = axis();
           if (p.runner) {
@@ -435,19 +453,23 @@
             this.move(p, 0, my * p.speed * 0.4 * dt, true);
           } else {
             if (mx) p.facing = mx;
-            this.move(p, mx * p.speed * dt, my * p.speed * 0.5 * dt);
+            this.move(p, (p.diving ? p.facing * 142 : mx * p.speed) * dt, my * p.speed * 0.5 * dt);
           }
           p.z += p.vz * dt;
           p.vz -= 560 * dt;
+          if (can && this.combat && I.hit('skill') && !p.air && p.cid === 'kagura' && p.z > 8) G.skills.dive(p);
           if (can && this.combat && I.hit('attack') && !p.air) {
             p.air = true; p.atk = AIR; p.hitList.clear();
             p.play('attack', { restart: true, speed: AIR.fps / p.atlas.anim('attack').fps });
             G.audio.sfx('whoosh', 0.35, 1.2);
           }
-          if (p.air) { const f = p.frameIndex(); if (f >= AIR.active[0] && f <= AIR.active[1]) this.hitCheck(p, AIR); }
+          if (p.air && p.atk) {
+            const f = p.frameIndex();
+            if (f >= p.atk.active[0] && f <= p.atk.active[1]) this.hitCheck(p, p.atk);
+          }
           if (!Number.isFinite(p.z) || !Number.isFinite(p.vz)) { p.z = 0; p.vz = 0; }
           if (p.z <= 0) {
-            p.z = 0; p.vz = 0; p.state = 'idle'; p.air = false; p.atk = null;
+            p.z = 0; p.vz = 0; p.state = 'idle'; p.air = p.diving = false; p.atk = null;
             G.fx.dust(p.x, p.y, 4);
             G.audio.sfx('land', 0.45);
           }
@@ -469,7 +491,7 @@
           p.vz -= 560 * dt;
           if (!Number.isFinite(p.z)) { p.z = 0; p.vz = 0; }
           if (p.z <= 0) {
-            p.z = 0; p.vz = 0; p.air = false; p.atk = null;
+            p.z = 0; p.vz = 0; p.air = p.diving = false; p.atk = null;
             if (p.stateT > 0.3) p.state = 'idle';
           }
           break;
@@ -682,7 +704,7 @@
           return true;
         });
       }
-      if (this.combat) this.fightT += dt;
+      if (this.combat) { this.fightT += dt; G.skills.tick(this, dt); }
       if (this.ticks.length) this.ticks = this.ticks.filter((fn) => !fn(dt));
       for (const a of st.actors) {
         if (st.spatial && !G.spatial.visible(st, a)) continue;

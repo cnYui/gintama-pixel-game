@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>万事屋 · 人物动作</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10141b;color:#f5f4e9;font:15px/1.6 'Microsoft YaHei',sans-serif}
+main{max-width:1056px;margin:auto;padding:25px 16px}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:23px;margin:0 auto 0 0}a{color:#ffda7c;text-decoration:none}
+select,button{background:#283342;border:1px solid #455260;color:inherit;padding:8px;border-radius:5px;font-size:14px;cursor:pointer}
+button:hover,button.sel{background:#fdd16f;color:#1a1922}canvas,img{image-rendering:pixelated}
+#screen{display:block;width:100%;background:#2b4145;margin:18px 0 0}
+nav{background:#1d2631;padding:12px}output{color:#b4d5de;margin-left:auto;font-variant-numeric:tabular-nums}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px;margin-top:16px}
+#list button{padding:5px 0 8px}#list canvas{width:100%;display:block}
+</style>
+<main>
+<header><h1>万事屋　/　人物动作</h1><a href="../../游戏/index.html">进入游戏 ↗</a></header>
+<canvas id="screen" width="1024" height="320"></canvas>
+<nav><select id="move" aria-label="动作"></select><button id="play">暂停</button><button id="next">下一帧</button><button id="flip">转身</button><button id="rig" aria-pressed="false">显示骨骼</button><output id="info"></output></nav>
+<nav style="margin-top:14px"><label>查找角色　<input id="filter" type="search" placeholder="如 小桂、定春、斗篷" style="font:inherit;padding:4px 8px;width:170px"></label><output id="count"></output></nav>
+<div id="list"></div>
+</main>
+<script src="joints.js"></script>
+<script>window.GAME_DATA={chars:{}}</script><script src="../../游戏/assets/cast/manifest.js"></script>
+<script>
+const $=id=>document.getElementById(id),ctx=$('screen').getContext('2d'),data=window.GAME_DATA.chars;
+const names='银时 新八 近藤 土方 冲田 阿妙 桂 高杉 坂本 月咏 神威 白夜叉 神乐 黑道甲 黑道乙 黑道丙 奈落 猫天人 猪天人 叛军甲 叛军乙 叛军丙 叛军丁 春雨 胧'.split(' ');
+keysFromArt();
+function keysFromArt(){for(const d of Object.values(data))if(d.title)names.push(d.title)}
+const labels={kick:'踢击',throw:'投掷',flinch:'受击回稳',lie:'倒地',sleep:'睡觉',talk:'交谈',cheer:'欢呼',point:'指向',think:'思考',sit_sleep:'打瞌睡',eat:'吃饭团',sit_read:'读书',sit_laugh:'坐着笑',sit_angry:'抱臂坐',offer:'伸手',kneel_bound:'跪坐',kneel_bound_angry:'跪坐·怒',kneel_bound_sad:'跪坐·悲',shoulder_bokuto:'扛木刀',run_bokuto_up:'举刀跑',soot_daze:'爆炸头',idle_afro:'爆炸头',sit_blink:'理发前',sit_haircut:'理发后',barber_hold:'理发师',nap:'午睡',sukonbu_sit:'吃醋昆布',parasol_walk:'撑伞走',walk_umbrella:'撑伞走',sit_cushion:'跪坐',sit_rail_norail:'倚坐',kneel_smile:'跪笑',figure:'手办',badminton:'羽毛球',benizakura:'红樱',shock_hurt:'遮阳',stalk:'躲草丛',eat_dango:'吃团子',bomb:'炸弹',waiter:'端茶',kneel_sil_redeyes:'红眼剪影',hood_off:'摘下兜帽',bite:'扑咬',bite_loop:'咬住',bark:'吠叫',sign:'举牌',sign_loop:'持牌',sad:'沮丧',box:'纸箱',box_cry:'箱中哭泣',mop:'拖把',mop_shoot:'拖把出击',anpan:'红豆面包',sing:'演唱',glasses_push:'推眼镜',idle:'待机',walk:'走路',run:'奔跑',dodge:'闪身',guard:'防御',ready:'架势',attack:'下劈',slash_up:'上撩',thrust:'突刺',jump:'跳起',land:'落地',hit:'受击',fly:'击飞',shout:'大喊',wave:'招手',bow:'鞠躬',sit:'坐下',kneel:'跪下',punch:'出拳',umbrella_shoot:'伞射',umbrella_open:'撑伞',dropkick:'飞踢'};
+const keys=Object.keys(data),imgs={},room=new Image();room.src='../../游戏/assets/bg/dojo/base.png';
+let actor, f=0, dir=1, playing=true, last=0;
+function choose(key){
+ actor=key;f=0;
+ const old=$('move').value;
+ $('move').replaceChildren(...Object.keys(data[key].animations).map(id=>new Option(labels[id]||id,id)));
+ if(data[key].animations[old])$('move').value=old;
+ for(const b of $('list').children)b.classList.toggle('sel',b.dataset.key===key);
+}
+function cel(g,k,anim,n,x,y,z,d){
+ g.save();g.translate(x,y);g.scale(z*d,z);g.imageSmoothingEnabled=false;
+ if(imgs[k].naturalWidth)g.drawImage(imgs[k],80*n,64*data[k].animations[anim].row,80,64,-38,-59,80,64);
+ g.restore();
+}
+for(const i of [12,...keys.map((_,i)=>i).filter(i=>i!==12)]){
+ const k=keys[i],b=document.createElement('button'),c=document.createElement('canvas');
+ c.width=80;c.height=64;b.append(c,names[i]);b.dataset.key=k;b.onclick=()=>choose(k);$('list').append(b);
+ const img=imgs[k]=new Image();img.onload=()=>cel(c.getContext('2d'),k,'idle',0,38,59,1,1);
+ img.src='../../游戏/'+data[k].image;
+}
+$('filter').oninput=()=>{
+ const q=$('filter').value.trim().toLowerCase();
+ let n=0;
+ for(const btn of $('list').children){
+   btn.hidden=!(btn.textContent+' '+btn.dataset.key).includes(q);
+   if(!btn.hidden)n++;
+ }
+ $('count').textContent=n+' / '+keys.length+' 套造型';
+};
+$('filter').oninput();
+choose('cast_kagura');$('move').value='umbrella_shoot';
+$('move').onchange=()=>f=0;
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'暂停':'播放'};
+$('flip').onclick=()=>dir*=-1;
+$('next').onclick=()=>{if(playing)$('play').click();f++};
+const rigButton=$('rig');
+let skeleton=false;
+rigButton.onclick=()=>{
+ skeleton=!skeleton;
+ rigButton.setAttribute('aria-pressed',String(skeleton));
+ rigButton.classList.toggle('sel',skeleton);
+ rigButton.textContent=skeleton?'隐藏骨骼':'显示骨骼';
+};
+function overlayPose(p,x,d){
+ ctx.save();ctx.translate(x,274);ctx.scale(4*d,4);ctx.translate(-38,-59);
+ const colors={spine:'#fff3aa',prop:'#ffe759',tail:'#ffb94f',beak:'#ffb94f'};
+ for(const [bone,points] of Object.entries(p)){
+  if(!Array.isArray(points))continue;
+  const color=colors[bone]||(/near|Near/.test(bone)?'#ff935b':'#42f4fb');
+  ctx.beginPath();for(const [u,v] of points)ctx.lineTo(u,v);
+  ctx.strokeStyle='#141221';ctx.lineWidth=1.2;ctx.stroke();
+  ctx.strokeStyle=color;ctx.lineWidth=.6;ctx.stroke();
+  for(const [u,v] of points){
+   ctx.fillStyle='#171224';ctx.fillRect(u-1,v-1,2,2);
+   ctx.fillStyle=color;ctx.fillRect(u-.65,v-.65,1.3,1.3);
+  }
+ }
+ for(const key of ['far','near'])if(p[key+'Contact']){
+  ctx.fillStyle='#bdff86';ctx.fillRect(p[key+'Leg'][2][0]-3,59,6,.7);
+ }
+ ctx.restore();
+}
+function render(t){
+ const a=$('move').value,clip=data[actor].animations[a];
+ if(playing&&t-last>1000/clip.fps){last=t;f++}
+ f%=clip.frames;
+ ctx.imageSmoothingEnabled=false;ctx.fillStyle='#304648';ctx.fillRect(0,0,1024,320);
+ if(room.naturalWidth)ctx.drawImage(room,0,0,384,216,0,-156,768,432);
+ ctx.fillStyle='#151a23';ctx.fillRect(768,0,256,320);
+ ctx.fillStyle='#e0ded3';ctx.font='15px Microsoft YaHei';ctx.fillText('4 ×',18,28);ctx.fillText('1 ×',786,28);
+ cel(ctx,actor,a,f,195,274,4,dir);cel(ctx,actor,a,f,573,274,4,-dir);
+ cel(ctx,actor,a,f,858,170,1,dir);cel(ctx,actor,a,f,934,170,1,-dir);
+ ctx.textAlign='center';ctx.fillText(names[keys.indexOf(actor)]+'  /  '+(labels[a]||a),896,238);ctx.textAlign='start';
+ const pose=window.CAST_RIG.contract[data[actor].name].clips[a][f];
+ if(skeleton){
+  overlayPose(pose,195,dir);overlayPose(pose,573,-dir);
+  ctx.font='14px Microsoft YaHei';ctx.textAlign='center';
+  ctx.fillStyle=pose.strike?'#ffb943':'#b1dbef';
+  ctx.fillText((pose.cel?'独立画帧':'骨骼帧')+'  ·  '+pose.ms+' ms'+(pose.strike?'  ·  命中':''),896,54);
+  ctx.fillStyle='#57e1f8';ctx.fillText('远侧',820,283);
+  ctx.fillStyle='#ff935b';ctx.fillText('近侧',890,283);
+  ctx.fillStyle='#bdff86';ctx.fillText('接地',960,283);ctx.textAlign='start';
+ }
+ $('info').textContent=(f+1)+' / '+clip.frames+' 帧　'+clip.fps+' fps';
+ requestAnimationFrame(render)
+}
+if(location.hash==='#rig'){ $('move').value='walk';rigButton.click() }
+requestAnimationFrame(render);
+</script></html>

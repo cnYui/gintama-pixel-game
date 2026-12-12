@@ -31,13 +31,14 @@
   const buzz = (ms = 9) => { if (T.haptic && navigator.vibrate) { try { navigator.vibrate(ms); } catch (e) { /* 不支持就算了 */ } } };
 
   const el = {
+    u: root.querySelector('.tc-u'), i: root.querySelector('.tc-i'), q: root.querySelector('.tc-q'),
     pad: $('tc-pad'), j: root.querySelector('.tc-j'), k: root.querySelector('.tc-k'), l: root.querySelector('.tc-l'),
     e: root.querySelector('.tc-e'), pause: $('tc-pause'), full: $('tc-full'),
   };
   const releasers = [];
 
   // 按钮：每个按钮自己记着哪几根手指按着它，多指（方向盘 + 攻击 + 跳）同时按没问题
-  [el.j, el.k, el.l, el.e, el.pause].forEach((b) => {
+  [el.j, el.k, el.l, el.e, el.u, el.i, el.q, el.pause].forEach((b) => {
     const a = b.dataset.key, ids = new Set();
     b.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -111,7 +112,7 @@
   // ---------------------------------------------------------------- 什么场景显示哪些按钮（1 = 亮，0.4 = 暗着但还能按，0 = 藏起来、手指能穿过去点到画面）
   const SHOW = {
     explore: { pad: 1, j: 0.4, k: 1, l: 0.4, e: 1, pause: 1 },     // 自由走动：J / L 暂时没用
-    combat:  { pad: 1, j: 1, k: 1, l: 1, e: 0.4, pause: 1 },
+    combat:  { pad: 1, j: 1, k: 1, l: 1, e: 0, pause: 1 },
     menu:    { pad: 1, j: 1, k: 0, l: 0, e: 1, pause: 1 },         // 菜单 / 选项：方向盘选、J 或 E 确认（也能直接点）
     qte:     { pad: 0, j: 1, k: 0, l: 0, e: 1, pause: 1 },         // 连按 / 看准时机：J（点屏幕任意处也行）
     story:   { pad: 0, j: 0, k: 0, l: 0, e: 0, pause: 1 },         // 对话 / 旁白：点屏幕任意处继续，按钮不挡字
@@ -137,12 +138,16 @@
   let lastKey = '';
   function refresh() {
     const c = context();
-    const show = Object.assign({}, SHOW[c]);
+    const kit = c === 'combat' && G.world.player && G.skills.kits[G.world.player.cid];
+    const show = Object.assign({u:kit?1:0,i:c==='combat'?1:0,q:c==='combat' && G.world.party && G.world.party.length>1?1:0}, SHOW[c]);
     if (c === 'title' && G.scene.mode && G.scene.mode !== 'main') show.pause = 1;      // 选章节 / 说明页里，暂停钮 = 返回
-    const key = c + (show.pause ? 'p' : '');
+    if (c === 'title' && G.scene.mode === 'main') show.pad = show.e = show.j = 0;
+    const key = c + (show.pause ? 'p' : '') + (kit ? kit.name : '') + show.q;
+    if (G.scene && G.scene.name !== 'title' && G.world && G.world.player && c === 'explore' && once('gintama-touch-tip')) toast('左手移动，右手出招。战斗中 U 出招、I 闪身、Q 换人', 4500);
     T.ctx = c;
     if (key !== lastKey) {
       lastKey = key;
+      if (kit) el.u.querySelector('i').textContent = kit.name;
       for (const n in show) { el[n].classList.toggle('tc-off', show[n] === 0); el[n].classList.toggle('tc-dim', show[n] > 0 && show[n] < 1); }
       for (const n in caps) caps[n].textContent = (CAP[n] && CAP[n][c]) || capDefault[n];
     }
@@ -317,7 +322,7 @@
       timer = setInterval(loop, 50);
       keepAwake();
       whenBooted(() => {        // 等游戏载入完、标题出来了再弹，载入时弹的提示没人看得见
-        if (once('gintama-touch-tip')) toast('左手方向盘走动，右手 J / K / L / E 按钮；对话和菜单直接点屏幕', 6000);
+        if (G.scene.name === 'title') return;
         if (T.ios && !navigator.standalone && once('gintama-touch-ios-tip')) toast('iPhone 想全屏玩：点浏览器的“分享”→“添加到主屏幕”，再从桌面图标打开', 7000);
       });
     } else {
@@ -339,7 +344,7 @@
     I.tap = G.toGame(e);
   }, true);
   // 接了实体键盘就把屏幕按键收起来（再碰屏幕会自己出现）
-  const KEYS = /^(Arrow|Key[WASDJKLZXCEP]$|Enter|Space|Escape|Backspace|Numpad)/;
+  const KEYS = /^(Arrow|Key[WASDJKLZXCEPUIQ]$|Enter|Space|Escape|Backspace|Numpad)/;
   addEventListener('keydown', (e) => { if (force !== true && T.on && KEYS.test(e.code)) setOn(false); });
   document.addEventListener('contextmenu', (e) => { if (T.on) e.preventDefault(); });
   document.addEventListener('gesturestart', (e) => e.preventDefault());       // iOS 老版本的双指缩放

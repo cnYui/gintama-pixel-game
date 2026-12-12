@@ -128,7 +128,7 @@ def main():
         # ---------------------------------------------------------------- 自动显示、尺寸
         info = ev("() => ({ on: G.touch.on, ctx: G.touch.ctx, b: parseFloat(getComputedStyle(document.getElementById('tc')).getPropertyValue('--b')), scale: G.scale })")
         check("触屏设备自动显示按键", info["on"] and has("body", "tc-on"), info)
-        check("标题页：方向盘 + J + E 亮着、K / L 藏起来", (not has("#tc-pad", "tc-off")) and (not has(".tc-j", "tc-off")) and has(".tc-k", "tc-off") and has(".tc-l", "tc-off"))
+        check("横排主菜单直接点按，隐藏方向盘和战斗键", all(has(sel, "tc-off") for sel in ("#tc-pad", ".tc-j", ".tc-e", ".tc-k", ".tc-l", ".tc-u", ".tc-i", ".tc-q")))
         check("标题页：暂停钮藏着", has("#tc-pause", "tc-off"))
         # 按钮没有跑出屏幕
         for sel in ("#tc-pad", ".tc-j", ".tc-k", ".tc-l", ".tc-e", "#tc-pause", "#tc-full"):
@@ -149,6 +149,7 @@ def main():
 
         tap_title(1)
         time.sleep(0.4)
+        check("章节选择显示方向盘、J、E，隐藏战斗动作", all(not has(sel, "tc-off") for sel in ("#tc-pad", ".tc-j", ".tc-e")) and all(has(sel, "tc-off") for sel in (".tc-k", ".tc-l", ".tc-u", ".tc-i", ".tc-q")))
         check("一碰屏幕按键又亮起来", not has("body", "tc-idle"))
         check("点“选择章节”进了章节列表", ev("() => G.scene.mode") == "chapters")
         shot("02_chapters")

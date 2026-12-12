@@ -414,6 +414,7 @@
         }
         if (vip) { vip.hp = vip.maxHp; vip.state = 'idle'; vip.invuln = 0; vip.x = vipPos[0]; vip.y = vipPos[1]; }
         evs.forEach((e) => { e.fired = false; });
+        G.skills.begin(W, p, allies);
         W.fightT = 0;
         if (spec.timer) G.ui.timer = Object.assign({}, spec.timer);
         if (attempt > 0) { p.x = startX; p.y = startY; p.facing = 1; W.snapCamera(); await G.fade(0, 0.4); }
@@ -485,7 +486,7 @@
           for (const a of spawned) a.facing = p.x > a.x ? 1 : -1;
           if (spec.onWave) await spec.onWave(this, wi, spawned, attempt);
           W.combat = true; W.free = true;
-          const down = () => p.state === 'down' || p.hp <= 0 || (vip && (vip.state === 'down' || vip.hp <= 0));
+          const down = () => W.player.state === 'down' || W.player.hp <= 0 || (vip && (vip.state === 'down' || vip.hp <= 0));
           for (;;) {
             let ev = null;
             await G.until(() => {
@@ -498,8 +499,8 @@
             if (G.runId !== runId) return parked();
             if (down() && adReviveEnabled(spec)) {
               W.free = false;
-              const who = vip && (vip.state === 'down' || vip.hp <= 0) ? vip.name : p.name;
-              p.state = 'down'; p.play('hit', { restart: true });
+              const who = vip && (vip.state === 'down' || vip.hp <= 0) ? vip.name : W.player.name;
+              W.player.state = 'down'; W.player.play('hit', { restart: true });
               await askRevive(who, 'fight_revive', runId);
               reviveHere([p].concat(allies, vip ? [vip] : []));
               W.free = true;
@@ -516,6 +517,10 @@
           }
           if (down()) lost = true;
           else if (spec.endWhen && spec.endWhen()) ended = true;
+          if (!lost && !ended && wi+1 < spec.waves.length && W.player !== p && st.id !== 'practice') {
+            G.skills.restore(W,p);
+            G.skills.begin(W,p,allies);
+          }
         }
         rf = null;
         G.ui.timer = null;
@@ -527,18 +532,20 @@
         G.ui.boss = null;
         for (const e of st.actors) if (e.team === 'enemy') e.remove = true;
         W.shots = [];
-        const who = vip && vip.state === 'down' ? vip.name : p.name;
+        const who = vip && vip.state === 'down' ? vip.name : W.player.name;
+        G.skills.restore(W,p);
         const r = await G.ui.openMenu(`${who}倒下了……`, ['再来一次', '回到标题'], { note: '输了就从这场战斗重新开始' });
         if (r === 1) { G.goTitle(); return new Promise(() => {}); }
         await G.fade(1, 0.3);
       }
+      G.skills.restore(W,p);
       if (ended) {
         // 剧情喊停：马上收手，剩下的敌人站着不动，交给后面的剧情
         W.combat = false; W.free = false;
         for (const e of W.enemies()) { if (e.state !== 'hurt') e.state = 'idle'; e.play('idle'); e.emote = null; }
         if (p.state !== 'hurt' && p.state !== 'jump') { p.state = 'idle'; p.play(p.idleAnim); }
         await G.wait(0.4);
-      } else await G.wait(1.0);
+      } else { W.free = false; await G.wait(1.0); }
       W.combat = false; W.free = false;
       W.shots = [];
       st.lock = null;

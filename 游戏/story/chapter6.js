@@ -41,7 +41,7 @@
   }
   // 画一个角色（t = 这个动作开始以后的秒数）
   function ch(g, cid, anim, t, x, y, o = {}) {
-    const A = G.atlas(cid), a = A.anim(anim);
+    const cast = G.cast.sheet(cid), A = cast.has(anim) ? cast : G.atlas(cid), a = A.anim(anim);
     if (!a) return;
     let f = Math.floor(t * a.fps * (o.speed || 1) + 1e-6);
     f = a.kind === 'loop' ? G.mod(f, a.frames) : G.clamp(f, 0, a.frames - 1);

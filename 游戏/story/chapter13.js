@@ -544,7 +544,7 @@
 
   // ================================================================ 第三段：快援队 · 夜兔一族 · 万事屋 →「全江户，集结！」
   function kaienShip(S, cx) {      // 快援队的船从左边飞进来，坂本在甲板上笑
-    const st = G.world.stage, ks = PR().kaien_ship, sa = G.atlas('sakamoto'), t0 = st.t, sh = { leave: null };
+    const st = G.world.stage, ks = PR().kaien_ship, sa = G.cast.sheet('sakamoto'), t0 = st.t, sh = { leave: null };
     sh.prop = S.prop({ type: 'custom', x: 0, y: 0, depth: -8990, draw: (g, x, y, t) => {
       const u = t - t0;
       let sx = G.lerp(-80, 214, easeOut(seg(u, 0, 0.42)));

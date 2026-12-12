@@ -564,7 +564,7 @@
           L.items.forEach(([cid, dir, spd, off], i) => {
             let wx = G.mod(off + t * spd, span) - 30;
             if (dir < 0) wx = x1 - x0 - wx;
-            const at = G.atlas(cid), a = at.anim('walk');
+            const at = G.atlas(G.D.chars['cast_' + cid] ? 'cast_' + cid : cid), a = at.anim('walk');
             at.draw(g, 'walk', Math.floor((t + i * 0.37) * a.fps + 1e-6) % a.frames, ox + wx, y0 + L.base_y + (i % 2) * 3, { flip: dir < 0 });
           });
           const c = st && st.state.crow;   // { image 或 frames + fps, x, y（脚底）, flip }

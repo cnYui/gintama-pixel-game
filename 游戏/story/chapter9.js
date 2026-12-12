@@ -105,7 +105,7 @@
       const [wx, wy] = tw.window;
       g.save(); g.beginPath(); g.arc(wx, wy, 19, 0, Math.PI * 2); g.clip();
       g.fillStyle = 'rgb(120,70,60)'; g.fillRect(wx - 20, wy - 20, 40, 40);
-      const at = G.atlas('hinowa'), an = at.anim('smile') ? 'smile' : 'idle';
+      const at = G.cast.sheet('hinowa'), an = at.anim('smile') ? 'smile' : 'idle';
       at.draw(g, an, Math.floor(t * 4) % at.anim(an).frames, wx + 2, wy + 36, { flip: true });
       g.restore();
       g.drawImage(G.image(tw.ring.image), tw.ring.x, tw.ring.y);
@@ -454,7 +454,7 @@
         gg.lineTo(192 + Math.cos(a - 0.05) * 400, 150 + Math.sin(a - 0.05) * 400); gg.lineTo(192 + Math.cos(a + 0.05) * 400, 150 + Math.sin(a + 0.05) * 400); gg.closePath(); gg.fill();
       }
       gg.restore();
-      const at = G.atlas('gintoki'), x = G.lerp(150, 226, Math.min(1, u)), y = G.lerp(236, 122, Math.min(1, u));
+      const at = G.cast.sheet('gintoki'), x = G.lerp(150, 226, Math.min(1, u)), y = G.lerp(236, 122, Math.min(1, u));
       gg.save(); gg.translate(x, y); gg.rotate(G.lerp(-16, 10, Math.min(1, u)) * Math.PI / 180);
       at.draw(gg, 'slash_up', 4, 0, 0, { scale: 2, tint: { color: 'rgb(24,14,22)', k: 1 } });
       gg.restore();

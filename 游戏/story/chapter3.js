@@ -146,7 +146,7 @@
     S.letterbox(false);
     k.ranged = 80;
     k.allyMoves = [G.MOVES.E_GUN];
-    S.hint('神乐会在后面用雨伞机枪帮你打', 5);
+    S.hint('Q 换人　神乐按住 U 连射，空中 U 飞踢', 5);
     await S.fight({
       arena: [cx + 8, cx + 376],
       allies: ['kagura'], allyHp: 80,

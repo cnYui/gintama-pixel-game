@@ -96,6 +96,7 @@
   const KEYMAP = {
     ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down',
+    KeyU: 'skill', KeyI: 'dodge', KeyQ: 'swap',
     KeyJ: 'attack', KeyZ: 'attack', KeyK: 'jump', KeyX: 'jump', KeyL: 'guard', KeyC: 'guard',
     Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', KeyE: 'ok',
     Escape: 'pause', KeyP: 'pause', Backspace: 'back',
@@ -104,7 +105,7 @@
     down: {},
     hits: {},
     tap: null,       // 这一步里有人点了画面：{ x, y }（游戏画面坐标）。菜单靠它判断点中了哪一项
-    isDown(a) { return !!this.down[a]; },
+    isDown(a) { return !!(this.down[a] || (this.pad && this.pad[a])); },
     hit(a) { return !!this.hits[a]; },
     consume(a) { this.hits[a] = false; },
     // 对话框 / 菜单里：确认键（回车、空格、E、J 都算）
@@ -241,7 +242,12 @@
     G.audio.update(dt);
     if (G.ui && G.ui.updateGlobal) G.ui.updateGlobal(dt);
     if (G.impactT > 0) G.impactT -= dt;
-    if (G.hitStop > 0) { G.hitStop -= dt; G.input.endStep(); return; }
+    if (G.hitStop > 0) {
+      G.hitStop -= dt;
+      // 命中停帧期间的短按保留到恢复的第一帧。
+      if (!G.world || !G.world.combat) G.input.endStep();
+      return;
+    }
     if (G.scene && G.scene.update) G.scene.update(dt);
     if (G.revivePending) { G.input.endStep(); return; }
     if (!(G.scene && G.scene.frozen)) {
@@ -274,6 +280,7 @@
     if (filt) s.filter = 'none';
   }
   function frame(now) {
+    if (G.pollPad) G.pollPad();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
     if (G.suspended) { acc = 0; render(); requestAnimationFrame(frame); return; }   // 手机竖着拿的时候停住（touch.js 设的）

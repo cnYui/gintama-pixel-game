@@ -62,6 +62,10 @@
   .tc-k { --s: 1;   --x: 0;   --y: -.9; --c: #6ab8ff; }
   .tc-l { --s: 1;   --x: -.95; --y: .02; --c: #7ad88a; }
   .tc-e { --s: .92; --x: 0;   --y: .9;  --c: #ffd34a; }
+  .tc-u { --s: 1; --x: 0; --y: .9; --c: #e6acff; }
+  .tc-i { --s: .91; --x: -1.13; --y: -1.1; --c: #9ee8fa; }
+  .tc-q { --s: .86; --x: -2.04; --y: -.45; --c: #ffd34a; }
+  .tc-e.tc-off, .tc-u.tc-off { visibility: hidden; }
   .tc-e.pulse { animation: tc-pulse .9s ease-in-out infinite; }                                 /* 附近有人 / 东西可以调查时提醒一下 */
   @keyframes tc-pulse { 50% { transform: scale(1.12); box-shadow: 0 0 0 calc(var(--b) * .1) rgba(255, 211, 74, .35); } }
 
@@ -109,6 +113,9 @@
     <i id="tc-knob"></i>
   </div>
   <div id="tc-btns">
+    <div class="tc-part tc-btn tc-u tc-off" data-key="skill"><b>U</b><i>招式</i></div>
+    <div class="tc-part tc-btn tc-i tc-off" data-key="dodge"><b>I</b><i>闪身</i></div>
+    <div class="tc-part tc-btn tc-q tc-off" data-key="swap"><b>Q</b><i>换人</i></div>
     <div class="tc-part tc-btn tc-l" data-key="guard"><b>L</b><i>防御</i></div>
     <div class="tc-part tc-btn tc-k" data-key="jump"><b>K</b><i>跳跃</i></div>
     <div class="tc-part tc-btn tc-e" data-key="ok"><b>E</b><i>调查</i></div>
@@ -125,10 +132,14 @@
 <div id="tc-toast"></div>
 
 <script src="data.js"></script>
+<script src="assets/cast/manifest.js"></script>
 <script src="assets/maps/manifest.js"></script>
 <script src="engine/core.js"></script>
+<script src="engine/pad.js"></script>
 <script src="engine/gfx.js"></script>
 <script src="engine/scene_maps.js"></script>
+<script src="engine/cast.js"></script>
+<script src="engine/skills.js"></script>
 <script src="engine/world.js"></script>
 <script src="engine/ui.js"></script>
 <script src="engine/ads.js"></script>
@@ -151,6 +162,7 @@
 <script src="story/chapter12.js"></script>
 <script src="story/chapter13.js"></script>
 <script src="story/chapter14.js"></script>
+<script src="story/dojo.js"></script>
 <script src="main.js"></script>
 </body>
 </html>
