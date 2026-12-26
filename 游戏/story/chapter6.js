@@ -1,10 +1,9 @@
-// 第六章：日常（原片 s06：六个漫画格小短篇，幕间章，没有正式战斗，每一格一个小游戏）
+// 第六章：日常（原片 s06：五个漫画格小短篇，幕间章，没有正式战斗，每一格一个小游戏）
 //   其一 MADAO：河边纸箱里的长谷川（对话选项）→ 乌鸦「阿呆～」
-//   其二 小钢珠：按 J 停转轮，7、7……7？……6。「输光」，两个人烧成白灰
-//   其三 周一：连按撕日历 → 周一 → 神圣的 Jump 从天而降（看准时机接住）→ 星星眼
-//   其四 偶像：寺门通的演唱会，新八跟着节拍喊 L·O·V·E
-//   其五 醋昆布：定春的鼻涕泡越吹越大（看准时机戳破）→ 神乐被弹上天又掉回来，接着嚼
-//   其六 跟踪狂：阿妙家地板下的近藤，薙刀从地板刺下来停在鼻尖 → 「※以上皆为日常」
+//   其二 周一：连按撕日历 → 周一 → 神圣的 Jump 从天而降（看准时机接住）→ 星星眼
+//   其三 通酱：寺门通的演唱会，新八跟着节拍喊 L·O·V·E
+//   其四 醋昆布：定春的鼻涕泡越吹越大（看准时机戳破）→ 神乐被弹上天又掉回来，接着嚼
+//   其五 日常：阿妙家地板下的近藤，薙刀从地板刺下来停在鼻尖 → 「※以上皆为日常」
 // 画面照原片：漫画纸上的格子，格子里是放大 2–3 倍的像素画（S.insert 整页画，S.say / 小游戏照常叠在上面）
 'use strict';
 (function () {
@@ -41,7 +40,7 @@
   }
   // 画一个角色（t = 这个动作开始以后的秒数）
   function ch(g, cid, anim, t, x, y, o = {}) {
-    const cast = G.cast.sheet(cid), A = cast.has(anim) ? cast : G.atlas(cid), a = A.anim(anim);
+    const A = G.atlas(cid), a = A.anim(anim);
     if (!a) return;
     let f = Math.floor(t * a.fps * (o.speed || 1) + 1e-6);
     f = a.kind === 'loop' ? G.mod(f, a.frames) : G.clamp(f, 0, a.frames - 1);
@@ -212,136 +211,7 @@
     await S.say('hasegawa', '纸箱……其实还挺暖和的。', { expr: 'cry' });
   }
 
-  // ================================================================ 其二 小钢珠
-  const INSET = [[238, 12], [372, 12], [372, 84], [222, 84]];
-  function reelAt(r, now) {                     // 转轮现在停在哪个数字附近（v：数字 n 在窗口正中时 v = n）
-    if (r.stop) {
-      const u = G.clamp((now - r.stop.t0) / r.stop.dur, 0, 1);
-      return G.lerp(r.stop.from, r.stop.to, r.stop.ease ? r.stop.ease(u) : ease(u));
-    }
-    return r.v0 + (now - r.t0) * r.speed;
-  }
-  function drawLcd(g, t, st) {
-    g.save(); poly(g, INSET); g.clip();
-    g.fillStyle = 'rgb(46,26,86)'; g.fillRect(200, 0, 184, 100);
-    g.fillStyle = 'rgba(90,60,170,0.7)'; g.beginPath();
-    for (let i = 0; i < 12; i++) {
-      const a0 = t * 0.8 + (i * 2 * Math.PI) / 12, a1 = a0 + Math.PI / 12;
-      g.moveTo(297, 48); g.lineTo(297 + Math.cos(a0) * 200, 48 + Math.sin(a0) * 200); g.lineTo(297 + Math.cos(a1) * 200, 48 + Math.sin(a1) * 200); g.closePath();
-    }
-    g.fill();
-    st.reels.forEach((r, i) => {
-      const x = 238 + i * 42, y = 32, v = reelAt(r, t);
-      g.fillStyle = INK; g.fillRect(x - 2, y - 2, 38, 48);
-      const spinning = !r.stop || t - r.stop.t0 < r.stop.dur * 0.55;
-      const strip = PR()[!st.lit ? 'reel_unlit' : spinning ? 'reel_blur' : 'reel_red'];
-      const row = Math.round(G.mod(40 * v, 400));
-      const im = G.image(strip);
-      if (G.ready(im)) g.drawImage(im, 0, row, 34, 44, x, y, 34, 44);
-      if (spinning) for (let k = 0; k < 6; k++) px(g, x + 3 + k * 5, y + G.mod(t * 400 + k * 13, 44), 'rgba(255,255,255,0.7)', 1, 4);
-    });
-    if (st.reach && Math.floor(t * 6) % 2 === 0) G.f12.draw(g, 'REACH!!', 297, 14, '#ffe14a', { align: 'center', outline: 'rgb(150,20,40)' });
-    if (st.hotT != null && t - st.hotT < 0.6 && Math.floor(t * 15) % 2 === 0) { g.strokeStyle = 'rgb(255,60,60)'; g.lineWidth = 2; g.strokeRect(234, 28, 128, 52); }
-    g.restore();
-    for (let i = 0; i < INSET.length; i++) { const [x0, y0] = INSET[i], [x1, y1] = INSET[(i + 1) % INSET.length]; pline(g, x0, y0, x1, y1, INK, 2); }
-  }
-  function drawV2(g, t, st) {
-    paper(g);
-    const k = 1.85 + 0.25 * easeIO(t / 3);
-    if (st.grey) g.filter = 'grayscale(1) brightness(0.68)';
-    panel(g, FULL, [k, 192, 116], [192, 100], (w) => {
-      bgOf('daily_v2').draw(w, 0, t, NOST);
-      img(w, PR().stool, 158 - 8, 141 - 2); img(w, PR().stool, 227 - 8, 141 - 2);
-      const ash = st.ashT != null ? G.clamp((t - st.ashT) / 0.64, 0, 1) : 0;
-      const pose = st.blank ? 'blank_sit' : st.shock ? 'shock_sit' : st.frozen ? 'frozen_sit' : 'cheer_sit';
-      const tint = st.blank ? { color: 'rgb(236,236,240)', k: 0.85 } : null;
-      if (ash < 1) {
-        ch(w, 'gintoki__s06', pose, t, 158, 143, { tint, alpha: 1 - ash });
-        ch(w, 'hasegawa__s06', pose, t + 0.1, 227, 143, { flip: true, tint, alpha: 1 - ash });
-      }
-      if (ash > 0) {                            // 烧成白灰，被风吹走
-        const rnd = G.prng(7);
-        for (let i = 0; i < 70; i++) {
-          const bx = (i % 2 ? 227 : 158) - 8 + rnd() * 16, by = 112 + rnd() * 30, d = ash * (40 + rnd() * 60);
-          if (rnd() < ash * 1.4) px(w, bx + d, by - d * 0.2 + Math.sin(t * 9 + i) * 2, 'rgb(225,225,230)');
-        }
-      }
-      if (st.ballT != null) {                   // 一颗小钢珠孤零零地滚走
-        const u = Math.min(1, (t - st.ballT) / 1.2);
-        w.fillStyle = 'rgb(200,204,214)'; w.beginPath(); w.arc(202 + 100 * u, 152, 2, 0, Math.PI * 2); w.fill();
-        px(w, 201 + 100 * u, 151, '#fff');
-      }
-      if (st.blank && ash < 0.3) {
-        for (const hx of [158, 227]) for (let i = 0; i < 5; i++) px(w, hx - 8 + i * 4, 104 + (i % 2) * 2, 'rgb(70,70,96)', 1, 6);
-      }
-    });
-    g.filter = 'none';
-    if (st.lcd) drawLcd(g, t, st);
-    if (st.flashT != null && t - st.flashT < 0.08) { g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(0, 0, G.W, G.H); }
-    if (st.stampT != null) {
-      const u = G.clamp((t - st.stampT) / 0.12, 0, 1);
-      img(g, PR().stamp, 86, 56, { center: true, scale: 2.2 - 1.2 * u });
-    }
-    if (st.moneyT != null && t > st.moneyT) capBox(g, '所持金：0円', 56, 98);
-    tag(g, 2);
-    prompt(g, '按 J 停下转轮！', t);
-  }
-  async function stopReel(S, st, i, to, dur = 0.55, e) {
-    const r = st.reels[i], v = reelAt(r, st.now);
-    let target = Math.ceil(v) + 4;
-    while (G.mod(target, 10) !== to) target++;
-    r.stop = { from: v, to: target, t0: st.now, dur, ease: e };
-    await S.wait(dur);
-    S.sfx('coin', 0.4, 1.4 + i * 0.1);
-  }
-  async function v2(S) {
-    const st = await newPage(S, drawV2, { reels: [0, 1, 2].map((i) => ({ v0: i * 3.3, t0: 0, speed: 16 })), lit: false });
-    S.sfx('coin', 0.35, 1.3);
-    await S.wait(0.4);
-    await S.say('hasegawa', '银桑，今天手气一定不错！我感觉得到！', { expr: 'happy' });
-    await S.say('gintoki', '今天的房租，就靠这台机器了。');
-    st.lcd = true; st.lit = true;
-    S.sfx('pop', 0.6);
-    word(st, '来了!!', 249 - 120, 129 - 40, 0.6);
-    S.sfx('coin', 0.5);
-    S.hint('按 J 停下转轮（三次）', 4);
-    for (let i = 0; i < 2; i++) { await waitKey(S); await stopReel(S, st, i, 7); }
-    st.reach = true;
-    S.sfx('drumroll', 0.55);
-    word(st, '来了!!', 120, 60, 0.6);
-    await S.say('gintoki', '来了来了！！', { expr: 'shout' });
-    await waitKey(S);
-    // 第三个：慢慢停在 7 上……「！？」……又往下爬……啪嗒，6
-    await stopReel(S, st, 2, 7, 1.0, (u) => 1 - Math.pow(1 - u, 2.2));
-    st.hotT = st.now; st.frozen = true;
-    S.sfx('coin', 0.6, 1.8);
-    word(st, '！？', 152 - 60, 98 - 40, 0.6);
-    await S.wait(0.5);
-    const r = st.reels[2], v = reelAt(r, st.now);
-    r.stop = { from: v, to: v - 0.2, t0: st.now, dur: 0.22 };
-    await S.wait(0.24);
-    r.stop = { from: v - 0.2, to: v - 1, t0: st.now, dur: 0.08 };
-    await S.wait(0.08);
-    st.reach = false;
-    S.sfx('record_scratch', 0.9);
-    st.flashT = st.now; st.shock = true;
-    await S.wait(0.1);
-    st.grey = true; st.blank = true;
-    S.sfx('fail', 0.8);
-    await S.wait(0.25);
-    st.stampT = st.now;
-    S.sfx('thud', 0.9); S.shake(4, 0.3);
-    await S.wait(0.3);
-    st.moneyT = st.now;
-    await S.say('gintoki', '……这台机器，是不是动过手脚。', { expr: 'gloom' });
-    await S.say('hasegawa', '……钱包，空空如也。', { expr: 'cry' });
-    st.ashT = st.now; S.sfx('wind', 0.5);
-    await S.wait(0.4);
-    st.ballT = st.now;
-    await S.wait(1.0);
-  }
-
-  // ================================================================ 其三 周一
+  // ================================================================ 其二 周一
   const CAL_SPLIT = [[6, 6], [152, 6], [134, 210], [6, 210]];
   const GIN_PANEL = [[158, 6], [378, 6], [378, 210], [140, 210]];
   function drawCalendarWorld(w, t, st) {
@@ -410,7 +280,7 @@
       if (st.capT != null && t > st.capT) capBox(g, '周一＝Jump发售日', 262, 26, 16);
       g.restore();
     }
-    tag(g, 3);
+    capBox(g, '其二 周一', 42, 18);
   }
   async function v3(S) {
     const st = await newPage(S, drawV3, {});
@@ -513,7 +383,7 @@
         if (hits && hits[i] === 1) { const d = G.D.ui.sfx[L]; if (d) img(g, d.image, 360 + d.ox, 90 + 21 * i + d.oy); }
       });
     }
-    tag(g, 4);
+    capBox(g, '其三 通酱', 42, 18);
   }
   async function v4(S) {
     const st = await newPage(S, drawV4, {});
@@ -571,7 +441,7 @@
         }
       }
     });
-    tag(g, 5);
+    capBox(g, '其四 醋昆布', 48, 18);
   }
   async function v5(S) {
     const st = await newPage(S, drawV5, {});
@@ -675,7 +545,7 @@
         img(g, PR()[`crow_big${f}${caw ? 'c' : ''}`], G.lerp(G.W + 24, 20, u) - 22, 22 + Math.sin(t * 10) * 3 - 17);
       }
     }
-    tag(g, 6);
+    capBox(g, '其五 日常', 42, 18);
   }
   async function v6(S) {
     const st = await newPage(S, drawV6, {});
@@ -726,7 +596,6 @@
     await S.fadeIn(0.5);
     await S.run(async (S) => {
       await v1(S);
-      await v2(S);
       await v3(S);
       await v4(S);
       await v5(S);

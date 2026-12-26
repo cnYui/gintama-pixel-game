@@ -80,7 +80,7 @@
           await S.say(null, '在「糖分」字画的背后，找到了一个信封——里面装着 5000 日元！');
           F().money = true;
           await S.say('gintoki', '我的私房钱！……这本来是留着吃巧克力芭菲的啊。', { expr: 'cry' });
-          S.hint('带着钱，从右边的门出去', 5);
+          S.hint('走到右边盆栽左侧的门前，按 Enter 或触屏互动键交房租', 12);
         } else {
           await S.say(null, '「糖分」。今天也辛苦你了。');
         }
@@ -94,7 +94,7 @@
       },
     },
     {
-      id: 'door', x: 338, y: 166, r: 12, ry: 10, label: '门', ly: 92,
+      id: 'door', x: 338, y: 166, r: 22, ry: 22, label: '门', ly: 92,
       use: async (S) => {
         if (!F().money) {
           await S.say('gintoki', '空着手下楼，会被老太婆从窗户扔出去的。……得先凑点钱。');
@@ -172,7 +172,7 @@
     await S.say('gintoki', '……疼死了。那个老太婆，踢人是一年比一年准了。');
     st.camTarget = null;
     S.music('yorozuya', 1.0);
-    S.hint('去楼下酒馆门口，和登势说说话', 6);
+    S.hint('到楼下酒馆门口找登势，靠近后按 Enter 或触屏互动键', 12);
     F().landed = true;
   }
 

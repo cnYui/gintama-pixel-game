@@ -42,6 +42,13 @@ os.makedirs(OUT)
 src = rd(os.path.join(G, 'data.js'))
 assert src.startswith('window.GAME_DATA = ') and src.rstrip().endswith(';')
 data = json.loads(src[len('window.GAME_DATA = '):].strip().rstrip(';'))
+# 第六章已移除小钢珠转轮小节，打包时同步剔除对应背景与贴图
+if 'bg' in data:
+    data['bg'].pop('daily_v2', None)
+    dp = data['bg'].get('daily_props')
+    if isinstance(dp, dict):
+        for k in ('tag2', 'reel_red', 'reel_blur', 'reel_unlit', 'stamp', 'stool'):
+            dp.pop(k, None)
 
 png_refs, mp3_refs = set(), set()
 def walk(o):

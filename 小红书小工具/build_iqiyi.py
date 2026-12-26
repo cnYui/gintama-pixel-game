@@ -41,7 +41,6 @@ MONEY = {
                           ('我身上只有 120 日元。', '我身上只有一点钱。')],
     'story/chapter2.js': [('一百二十日元哦。', '一百二十哦。'), ('巧克力芭菲，800 日元。', '巧克力芭菲。'),
                           ("'借款是五十万日元'", "'借款是五十万'"), ('借款　五十万日元', '借款　五十万')],
-    'story/chapter6.js': [('所持金：0円', '所持金：0')],
 }
 
 
@@ -85,6 +84,8 @@ def image_refs(data):
     for p in [GAME / 'main.js'] + sorted((GAME / 'engine').glob('*.js')) + sorted((GAME / 'story').glob('*.js')):
         refs.update(m.group(1) for m in re.finditer(r"['\"](assets/[^'\"$]+\.png)['\"]", read(p)))
     maps = read(GAME / 'assets' / 'maps' / 'manifest.js')
+    actors = read(GAME / 'assets' / 'cast' / 'manifest.js').strip()
+    walk(json.loads(actors.removeprefix('Object.assign(window.GAME_DATA.chars,').removesuffix(');')))
     walk(json.loads(maps[maps.index('=') + 1:].strip().rstrip(';')))
     return refs
 
@@ -97,6 +98,7 @@ def source_files(media):
                f'<script async src="{IQ_SDK}"></script>\n<script src="iq_orient.js"></script>\n'
                '<script>window.__GT_IQIYI = true;</script>\n<script src="iq_ad.js"></script>\n<script src="data.js"></script>')
     files['index.html'] = html.encode('utf8')
+    files['assets/cast/manifest.js'] = (GAME / 'assets/cast/manifest.js').read_bytes()
     files['iq_orient.js'] = (HERE / 'web_extras' / 'iq_orient.js').read_bytes()
     files['iq_ad.js'] = (HERE / 'web_extras' / 'iq_ad.js').read_bytes()
     for name in ['main.js'] + [f'engine/{p.name}' for p in sorted((GAME / 'engine').glob('*.js'))] + \
@@ -115,6 +117,13 @@ def source_files(media):
     raw = read(GAME / 'data.js')
     data = json.loads(raw[len('window.GAME_DATA = '):].strip().rstrip(';'))
     data['audio']['music'].pop('title_song', None)          # 标题曲是商业歌曲翻弹，爱奇艺包不带（和上一版一样）
+    # 第六章已移除小钢珠转轮小节，打包时同步剔除对应背景与贴图
+    if 'bg' in data:
+        data['bg'].pop('daily_v2', None)
+        dp = data['bg'].get('daily_props')
+        if isinstance(dp, dict):
+            for k in ('tag2', 'reel_red', 'reel_blur', 'reel_unlit', 'stamp', 'stool'):
+                dp.pop(k, None)
     raw = 'window.GAME_DATA = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     files['data.js'] = raw.encode('utf8')
     files['assets/maps/manifest.js'] = (GAME / 'assets' / 'maps' / 'manifest.js').read_bytes()
@@ -170,6 +179,8 @@ def compliance(files):
 
 
 def embed_images(files):
+    from io import BytesIO
+    from PIL import Image
     prefix, suffix = b'window.PACK=window.PACK||{};Object.assign(window.PACK,', b');\n'
     manifest, scripts = {}, []
     size = len(prefix) + len(suffix) + 2
@@ -184,7 +195,14 @@ def embed_images(files):
         size = len(prefix) + len(suffix) + 2
 
     for name in sorted(n for n in files if n.endswith('.png')):
-        uri = 'data:image/png;base64,' + base64.b64encode(files.pop(name)).decode('ascii')
+        raw = files.pop(name)
+        mime = 'png'
+        if name.startswith('assets/cast/'):
+            out = BytesIO()
+            Image.open(BytesIO(raw)).save(out, format='WEBP', lossless=True, method=6)
+            if len(out.getvalue()) < len(raw):
+                raw, mime = out.getvalue(), 'webp'
+        uri = 'data:image/' + mime + ';base64,' + base64.b64encode(raw).decode('ascii')
         entry = len(json.dumps(name, ensure_ascii=False).encode('utf8')) + len(uri) + 4
         if size + entry > 400_000:
             flush()
